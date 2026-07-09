@@ -8,13 +8,13 @@ Each VM has Tailscale installed and has its own Tailscale IP. From any device co
 
 ```bash
 # SSH to control node
-ssh root@100.88.40.106
+ssh root@100.64.0.1
 
 # SSH to worker node
-ssh root@100.82.121.78
+ssh root@100.64.0.2
 
 # Copy kubeconfig
-scp root@100.88.40.106:~/kubernetes-infrastructure/kubeconfig ~/.kube/config
+scp root@100.64.0.1:~/kubernetes-infrastructure/kubeconfig ~/.kube/config
 
 # Verify cluster access
 kubectl get nodes -o wide
@@ -30,7 +30,7 @@ To access services from a browser, add these entries to the **hosts** file on yo
 
 ```powershell
 # Add local DNS entries
-Add-Content -Path "C:\Windows\System32\drivers\etc\hosts" -Value "`r`n192.168.1.61 k8s.local`r`n192.168.1.61 grafana.k8s.local"
+Add-Content -Path "C:\Windows\System32\drivers\etc\hosts" -Value "`r`n192.168.1.10 k8s.local`r`n192.168.1.10 grafana.k8s.local"
 
 # Flush DNS cache
 ipconfig /flushdns
@@ -39,8 +39,8 @@ ipconfig /flushdns
 ### On Linux / macOS
 
 ```bash
-sudo sh -c 'echo "192.168.1.61 k8s.local" >> /etc/hosts'
-sudo sh -c 'echo "192.168.1.61 grafana.k8s.local" >> /etc/hosts'
+sudo sh -c 'echo "192.168.1.10 k8s.local" >> /etc/hosts'
+sudo sh -c 'echo "192.168.1.10 grafana.k8s.local" >> /etc/hosts'
 ```
 
 ### Accessible URLs
@@ -60,7 +60,7 @@ kubectl get nodes -o wide
 kubectl get pods -A | grep -v kube-system
 kubectl get ingress -n production
 kubectl get hpa -n production
-curl -k https://192.168.1.61:30635/ -H "Host: k8s.local"
+curl -k https://192.168.1.10:30635/ -H "Host: k8s.local"
 ```
 
 ## Grafana

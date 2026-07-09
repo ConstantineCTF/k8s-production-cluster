@@ -15,7 +15,7 @@ spec:
     # Allow API server access (hostNetwork pod on control node)
     - to:
         - ipBlock:
-            cidr: 192.168.1.61/32
+            cidr: 192.168.1.10/32
       ports:
         - protocol: TCP
           port: 6443
@@ -104,7 +104,7 @@ spec:
     # Allow API server access (hostNetwork pod on control node)
     - to:
         - ipBlock:
-            cidr: 192.168.1.61/32
+            cidr: 192.168.1.10/32
       ports:
         - protocol: TCP
           port: 6443
@@ -316,7 +316,7 @@ spec:
     # Allow API server access (hostNetwork pod on control node)
     - to:
         - ipBlock:
-            cidr: 192.168.1.61/32
+            cidr: 192.168.1.10/32
       ports:
         - protocol: TCP
           port: 6443

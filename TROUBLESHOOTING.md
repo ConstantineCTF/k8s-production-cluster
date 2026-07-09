@@ -52,7 +52,7 @@ spec:
       protocol: TCP
     to:
     - ipBlock:
-        cidr: 192.168.1.61/32
+        cidr: 192.168.1.10/32
   # ... other existing rules ...
 EOF
 ```
@@ -70,7 +70,7 @@ EOF
 kubectl apply -f kubernetes/networkpolicy-allow-ingress.yaml
 ```
 
-Verify: `curl -k https://192.168.1.61:30635/ -H "Host: k8s.local"`
+Verify: `curl -k https://192.168.1.10:30635/ -H "Host: k8s.local"`
 
 ## 4) Worker Out of Memory (OOM)
 
@@ -151,7 +151,7 @@ TAILSCALE_IP=$(tailscale ip -4)
 sudo rm /etc/kubernetes/pki/apiserver.{crt,key}
 sudo kubeadm init phase certs apiserver --apiserver-cert-extra-sans=$TAILSCALE_IP
 kubectl -n kube-system delete pod kube-apiserver-k8s-control
-sudo sed -i "s/192.168.1.61/$TAILSCALE_IP/g" /etc/kubernetes/admin.conf
+sudo sed -i "s/192.168.1.10/$TAILSCALE_IP/g" /etc/kubernetes/admin.conf
 cp /etc/kubernetes/admin.conf $HOME/.kube/config
 ```
 

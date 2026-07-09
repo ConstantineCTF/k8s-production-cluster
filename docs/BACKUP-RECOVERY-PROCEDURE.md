@@ -27,7 +27,7 @@ This document describes backup and disaster recovery procedures for the 2-node K
 
 ```bash
 # Connect to the control node
-ssh kube@100.88.40.106
+ssh kube@100.64.0.1
 # Password: <password>
 
 # Create backup directory
@@ -77,7 +77,7 @@ sudo crontab -l | grep backup-etcd
 ```bash
 # From your local machine
 mkdir -p ~/kubernetes-backups
-scp -r kube@100.88.40.106:/opt/etcd-backups/* ~/kubernetes-backups/
+scp -r kube@100.64.0.1:/opt/etcd-backups/* ~/kubernetes-backups/
 
 # Also backup to external storage (example)
 # aws s3 cp ~/kubernetes-backups s3://my-backup-bucket/etcd/ --recursive
@@ -224,10 +224,10 @@ kubectl get pods -n production
 
 # If the worker does not rejoin:
 # SSH to worker
-ssh kube@100.82.121.78
+ssh kube@100.64.0.2
 
 # Reconfigure cluster connection
-kubeadm join 192.168.1.61:6443 \
+kubeadm join 192.168.1.10:6443 \
   --token <TOKEN> \
   --discovery-token-ca-cert-hash sha256:<HASH>
 
@@ -356,8 +356,8 @@ kubectl logs -n kube-system -l component=kubelet
 
 ## 9. Contacts and Support
 
-- **Control node:** `kube@100.88.40.106` (SSH)
-- **Worker node:** `kube@100.82.121.78` (SSH)
+- **Control node:** `kube@100.64.0.1` (SSH)
+- **Worker node:** `kube@100.64.0.2` (SSH)
 - **Git repository:** https://github.com/example-org/kubernetes-infrastructure
 - **Documentation:** See `docs/` in the repository
 
@@ -562,7 +562,7 @@ All manifests exported (total: 1.3MB)
 
 ```bash
 $ mkdir -p ~/kubernetes-backups
-$ scp -r kube@100.88.40.106:/opt/etcd-backups/* ~/kubernetes-backups/
+$ scp -r kube@100.64.0.1:/opt/etcd-backups/* ~/kubernetes-backups/
 
 etcd-backup-20260601-103045.db               100%   31MB   1.2MB/s   00:26
 etcd-backup-20260531-020000.db                100%   32MB   1.3MB/s   00:25

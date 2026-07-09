@@ -41,8 +41,8 @@ The infrastructure includes **real workloads** (nginx with auto-scaling, Postgre
 
 | VM | Role | vCPU | RAM | Root Disk | LAN IP | Tailscale IP |
 |----|------|------|-----|-----------|--------|--------------|
-| k8s-control | Control plane | 2 | 4 GB | 9.8 GB | 192.168.1.61 | 100.88.40.106 |
-| k8s-worker | Worker | 2 | 4 GB | 38.2 GB | 192.168.1.62 | 100.82.121.78 |
+| k8s-control | Control plane | 2 | 4 GB | 9.8 GB | 192.168.1.10 | 100.64.0.1 |
+| k8s-worker | Worker | 2 | 4 GB | 38.2 GB | 192.168.1.20 | 100.64.0.2 |
 
 ---
 
@@ -56,7 +56,7 @@ The infrastructure includes **real workloads** (nginx with auto-scaling, Postgre
 |  | k8s-control                                                |  |
 |  | - kube-apiserver, etcd, scheduler, controller-manager      |  |
 |  | - Prometheus                                               |  |
-|  | - LAN: 192.168.1.61 | Tailscale: 100.88.40.106             |  |
+|  | - LAN: 192.168.1.10 | Tailscale: 100.64.0.1             |  |
 |  +------------------------------------------------------------+  |
 |  +------------------------------------------------------------+  |
 |  | k8s-worker                                                 |  |
@@ -64,7 +64,7 @@ The infrastructure includes **real workloads** (nginx with auto-scaling, Postgre
 |  | - Grafana, Alertmanager                                    |  |
 |  | - nginx-web (2 pods, HPA), postgres (1 pod, 10Gi PVC)      |  |
 |  | - NGINX Ingress Controller                                 |  |
-|  | - LAN: 192.168.1.62 | Tailscale: 100.82.121.78             |  |
+|  | - LAN: 192.168.1.20 | Tailscale: 100.64.0.2             |  |
 |  +------------------------------------------------------------+  |
 +------------------------------------------------------------------+
 
@@ -72,7 +72,7 @@ The infrastructure includes **real workloads** (nginx with auto-scaling, Postgre
 +------------------------------------------------------------------+
 | Remote laptop (work)               Guest laptop (invited)         |
 | - kubectl, SSH, port-forward       - kubectl, SSH                 |
-| - Tailscale: 100.121.129.50        - Tailscale (pending)          |
+| - Tailscale: 100.64.0.3        - Tailscale (pending)          |
 +------------------------------------------------------------------+
 ```
 
@@ -156,13 +156,13 @@ kubectl port-forward -n monitoring svc/grafana 3000:80
 
 ```bash
 # Copy kubeconfig from control node
-scp root@100.88.40.106:~/kubernetes-infrastructure/kubeconfig ~/.kube/config
+scp root@100.64.0.1:~/kubernetes-infrastructure/kubeconfig ~/.kube/config
 
 # Verify access
 kubectl get nodes -o wide
 
 # Test Ingress
-curl -k https://192.168.1.61:30635/ -H "Host: k8s.local"
+curl -k https://192.168.1.10:30635/ -H "Host: k8s.local"
 ```
 
 ---
@@ -184,13 +184,13 @@ docs/05-testing.md             # Tests and validation
 Quick access to existing cluster:
 ```bash
 # Copy kubeconfig
-scp root@100.88.40.106:~/kubernetes-infrastructure/kubeconfig ~/.kube/config
+scp root@100.64.0.1:~/kubernetes-infrastructure/kubeconfig ~/.kube/config
 
 # Verify access
 kubectl get nodes -o wide
 
 # Test Ingress
-curl -k https://192.168.1.61:30635/ -H "Host: k8s.local"
+curl -k https://192.168.1.10:30635/ -H "Host: k8s.local"
 ```
 
 ---

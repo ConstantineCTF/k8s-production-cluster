@@ -64,7 +64,7 @@ sudo systemctl enable kubelet
 ```bash
 # Initialize the control plane
 sudo kubeadm init \
-  --apiserver-advertise-address=192.168.1.61 \
+  --apiserver-advertise-address=192.168.1.10 \
   --pod-network-cidr=192.168.0.0/16
 
 # Copy kubectl configuration for the current user
@@ -116,6 +116,6 @@ sudo kubeadm init phase certs apiserver --apiserver-cert-extra-sans=$TAILSCALE_I
 kubectl -n kube-system delete pod -l component=kube-apiserver
 kubectl wait --for=condition=Ready pod -n kube-system -l component=kube-apiserver --timeout=60s
 # Update configuration with the Tailscale IP
-sudo sed -i "s/192.168.1.61/$TAILSCALE_IP/g" /etc/kubernetes/admin.conf
+sudo sed -i "s/192.168.1.10/$TAILSCALE_IP/g" /etc/kubernetes/admin.conf
 cp /etc/kubernetes/admin.conf $HOME/.kube/config
 ```

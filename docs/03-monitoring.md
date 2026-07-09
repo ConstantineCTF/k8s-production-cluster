@@ -96,7 +96,7 @@ kubectl port-forward -n monitoring svc/grafana 3000:80
 # http://localhost:3000
 
 # Test access via Ingress
-curl -k https://192.168.1.61:30635/ -H "Host: grafana.k8s.local"
+curl -k https://192.168.1.10:30635/ -H "Host: grafana.k8s.local"
 ```
 
 ### Jaeger

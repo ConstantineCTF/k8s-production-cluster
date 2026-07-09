@@ -52,7 +52,7 @@ ip route show default
 
 Edit netplan (`sudo nano /etc/netplan/00-installer-config.yaml`):
 
-**k8s-control (192.168.1.61):**
+**k8s-control (192.168.1.10):**
 ```yaml
 network:
   version: 2
@@ -61,7 +61,7 @@ network:
     ens33:
       dhcp4: no
       addresses:
-        - 192.168.1.61/24
+        - 192.168.1.10/24
       routes:
         - to: default
           via: 192.168.1.1
@@ -69,7 +69,7 @@ network:
         addresses: [1.1.1.1, 8.8.8.8]
 ```
 
-**k8s-worker (192.168.1.62):**
+**k8s-worker (192.168.1.20):**
 ```yaml
 network:
   version: 2
@@ -78,7 +78,7 @@ network:
     ens33:
       dhcp4: no
       addresses:
-        - 192.168.1.62/24
+        - 192.168.1.20/24
       routes:
         - to: default
           via: 192.168.1.1
@@ -95,7 +95,7 @@ Verify:
 ```bash
 # Verify IP addresses
 ip a | grep inet
-ping -c 2 192.168.1.62   # from control node
+ping -c 2 192.168.1.20   # from control node
 ping -c 2 1.1.1.1
 ```
 
@@ -171,7 +171,7 @@ sudo systemctl enable kubelet
 ```bash
 # Initialize the Kubernetes control plane
 sudo kubeadm init \
-  --apiserver-advertise-address=192.168.1.61 \
+  --apiserver-advertise-address=192.168.1.10 \
   --pod-network-cidr=192.168.0.0/16
 ```
 
@@ -215,7 +215,7 @@ kubeadm token create --print-join-command
 On k8s-worker, execute the command with `sudo`:
 ```bash
 # Join the worker to the cluster
-sudo kubeadm join 192.168.1.61:6443 --token <token> --discovery-token-ca-cert-hash sha256:<hash>
+sudo kubeadm join 192.168.1.10:6443 --token <token> --discovery-token-ca-cert-hash sha256:<hash>
 ```
 
 **Common issue:** If containerd is not running, `kubeadm join` fails with `[ERROR CRI]: container runtime is not running`. Solution: install containerd first (Step 4).
@@ -287,7 +287,7 @@ kubectl -n kube-system delete pod kube-apiserver-k8s-control
 kubectl wait --for=condition=Ready pod -n kube-system -l component=kube-apiserver --timeout=60s
 
 # Update kubeconfig with Tailscale IP
-sudo sed -i "s/192.168.1.61/$TAILSCALE_IP/g" /etc/kubernetes/admin.conf
+sudo sed -i "s/192.168.1.10/$TAILSCALE_IP/g" /etc/kubernetes/admin.conf
 cp /etc/kubernetes/admin.conf $HOME/.kube/config
 ```
 
@@ -412,7 +412,7 @@ kubectl get ingress -n production
 kubectl get hpa -n production
 
 # Test Ingress via NodePort
-curl -k https://192.168.1.62:30635/ -H "Host: k8s.local"
+curl -k https://192.168.1.20:30635/ -H "Host: k8s.local"
 
 # Get Grafana password
 kubectl get secret grafana-admin-secret -n monitoring \
@@ -455,13 +455,13 @@ kubectl taint nodes k8s-control node-role.kubernetes.io/control-plane:NoSchedule
 
 ```bash
 # Copy kubeconfig from control node (via Tailscale)
-scp root@100.88.40.106:~/kubernetes-infrastructure/kubeconfig ~/.kube/config
+scp root@100.64.0.1:~/kubernetes-infrastructure/kubeconfig ~/.kube/config
 
 # Verify
 kubectl get nodes -o wide
 
 # SSH access
-ssh kube@100.88.40.106
+ssh kube@100.64.0.1
 ```
 
 ---

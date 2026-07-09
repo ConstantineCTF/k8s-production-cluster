@@ -24,9 +24,9 @@ kubectl get hpa -n production
 ## Ingress Test
 
 ```bash
-# The Ingress controller is on the worker (192.168.1.62), NodePort varies
+# The Ingress controller is on the worker (192.168.1.20), NodePort varies
 # Verify the port: kubectl get svc -n ingress-nginx ingress-nginx-controller
-curl -k https://192.168.1.62:30635/ -H "Host: k8s.local"
+curl -k https://192.168.1.20:30635/ -H "Host: k8s.local"
 # Expected response: nginx welcome page
 ```
 

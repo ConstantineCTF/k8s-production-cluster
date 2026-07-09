@@ -48,7 +48,7 @@ network:
     ens33:
       dhcp4: no
       addresses:
-        - 192.168.1.61/24
+        - 192.168.1.10/24
       routes:
         - to: default
           via: 192.168.1.1
@@ -65,7 +65,7 @@ network:
     ens33:
       dhcp4: no
       addresses:
-        - 192.168.1.62/24
+        - 192.168.1.20/24
       routes:
         - to: default
           via: 192.168.1.1
@@ -77,15 +77,15 @@ Applied (on each VM):
 ```bash
 kube@k8s-control:~$ sudo netplan apply
 kube@k8s-control:~$ ip a show ens33
-# (ens33 now has 192.168.1.61)
+# (ens33 now has 192.168.1.10)
 ```
 
 Ping test:
 ```bash
-kube@k8s-control:~$ ping -c 2 192.168.1.62
-PING 192.168.1.62 (192.168.1.62) 56(84) bytes of data.
-64 bytes from 192.168.1.62: icmp_seq=1 ttl=64 time=1.23 ms
-64 bytes from 192.168.1.62: icmp_seq=2 ttl=64 time=0.89 ms
+kube@k8s-control:~$ ping -c 2 192.168.1.20
+PING 192.168.1.20 (192.168.1.20) 56(84) bytes of data.
+64 bytes from 192.168.1.20: icmp_seq=1 ttl=64 time=1.23 ms
+64 bytes from 192.168.1.20: icmp_seq=2 ttl=64 time=0.89 ms
 ```
 
 ```bash
@@ -286,7 +286,7 @@ Executing: /usr/lib/systemd/systemd-sysv-install enable kubelet
 ### 6. Initialize control plane (k8s-control)
 
 ```bash
-root@k8s-control:~# sudo kubeadm init --apiserver-advertise-address=192.168.1.61 --pod-network-cidr=192.168.0.0/16
+root@k8s-control:~# sudo kubeadm init --apiserver-advertise-address=192.168.1.10 --pod-network-cidr=192.168.0.0/16
 ```
 
 Output:
@@ -299,15 +299,15 @@ Output:
 [certs] Using certificateDir folder "/etc/kubernetes/pki"
 [certs] Generating "ca" certificate and key
 [certs] Generating "apiserver" certificate and key
-[certs] apiserver serving cert is signed for DNS names [k8s-control kubernetes kubernetes.default kubernetes.default.svc kubernetes.default.svc.cluster.local] and IPs [10.96.0.1 192.168.1.61]
+[certs] apiserver serving cert is signed for DNS names [k8s-control kubernetes kubernetes.default kubernetes.default.svc kubernetes.default.svc.cluster.local] and IPs [10.96.0.1 192.168.1.10]
 [certs] Generating "apiserver-kubelet-client" certificate and key
 [certs] Generating "front-proxy-ca" certificate and key
 [certs] Generating "front-proxy-client" certificate and key
 [certs] Generating "etcd/ca" certificate and key
 [certs] Generating "etcd/server" certificate and key
-[certs] etcd/server serving cert is signed for DNS names [k8s-control localhost] and IPs [192.168.1.61 127.0.0.1 ::1]
+[certs] etcd/server serving cert is signed for DNS names [k8s-control localhost] and IPs [192.168.1.10 127.0.0.1 ::1]
 [certs] Generating "etcd/peer" certificate and key
-[certs] etcd/peer serving cert is signed for DNS names [k8s-control localhost] and IPs [192.168.1.61 127.0.0.1 ::1]
+[certs] etcd/peer serving cert is signed for DNS names [k8s-control localhost] and IPs [192.168.1.10 127.0.0.1 ::1]
 [certs] Generating "etcd/healthcheck-client" certificate and key
 [certs] Generating "apiserver-etcd-client" certificate and key
 [certs] Generating "sa" key and public key
@@ -337,7 +337,7 @@ Output:
 ...
 [wait-control-plane] Waiting for the kube-apiserver to be ready...
 [kubelet-check] Initial timeout of 40s passed.
-[api-check] The https://192.168.1.61:6443/healthz endpoint is healthy after 26.000629938s
+[api-check] The https://192.168.1.10:6443/healthz endpoint is healthy after 26.000629938s
 [upload-config] Storing the configuration used in ConfigMap "kubeadm-config" in the "kube-system" Namespace
 [kubelet] Creating a ConfigMap "kubelet-config" in namespace kube-system with the configuration for the kubelets in the cluster
 [upload-certs] Skipping phase. Please see --upload-certs
@@ -348,7 +348,7 @@ Output:
 [bootstrap-token] Cluster is configured. Bootstrap token created.
 [bootstrap-token] You can now join any number of the control-plane node by running the following command on each as root:
 
-  kubeadm join 192.168.1.61:6443 --token <join-token> --discovery-token-ca-cert-hash sha256:<ca-cert-hash>
+  kubeadm join 192.168.1.10:6443 --token <join-token> --discovery-token-ca-cert-hash sha256:<ca-cert-hash>
 
 [addons] Applied essential addon: CoreDNS
 [addons] Applied essential addon: kube-proxy
@@ -657,7 +657,7 @@ kubectl set on hold.
 The operator accidentally ran the kubeadm join command on k8s-control instead of k8s-worker.
 This failed as expected:
 ```bash
-root@k8s-control:~# sudo kubeadm join 192.168.1.61:6443 --token <join-token> --discovery-token-ca-cert-hash sha256:<ca-cert-hash>
+root@k8s-control:~# sudo kubeadm join 192.168.1.10:6443 --token <join-token> --discovery-token-ca-cert-hash sha256:<ca-cert-hash>
 [preflight] Running pre-flight checks
 error execution phase preflight: [preflight] Some fatal errors occurred:
         [ERROR FileAvailable--etc-kubernetes-kubelet.conf]: /etc/kubernetes/kubelet.conf already exists
@@ -674,7 +674,7 @@ Fixed by switching to k8s-worker console.
 
 Initial attempt failed because containerd wasn't running:
 ```bash
-root@k8s-worker:~# sudo kubeadm join 192.168.1.61:6443 --token <join-token> --discovery-token-ca-cert-hash sha256:<ca-cert-hash>
+root@k8s-worker:~# sudo kubeadm join 192.168.1.10:6443 --token <join-token> --discovery-token-ca-cert-hash sha256:<ca-cert-hash>
 [preflight] Running pre-flight checks
 error execution phase preflight: [preflight] Some fatal errors occurred:
         [ERROR CRI]: container runtime is not running: output: time="2026-05-31T16:52:59Z" level=fatal msg="validate service connection: validate CRI v1 runtime API for endpoint \"unix:///var/run/containerd/containerd.sock\": rpc error: code = Unavailable desc = connection error: desc = \"transport: Error while dialing: dial unix /var/run/containerd/containerd.sock: connect: no such file or directory\""
@@ -682,7 +682,7 @@ error execution phase preflight: [preflight] Some fatal errors occurred:
 
 Fixed by installing containerd first (step 9 above), then retrying:
 ```bash
-root@k8s-worker:~# sudo kubeadm join 192.168.1.61:6443 --token <join-token> --discovery-token-ca-cert-hash sha256:<ca-cert-hash>
+root@k8s-worker:~# sudo kubeadm join 192.168.1.10:6443 --token <join-token> --discovery-token-ca-cert-hash sha256:<ca-cert-hash>
 [preflight] Running pre-flight checks
 [preflight] Reading configuration from the cluster...
 [preflight] FYI: You can look at this config file with 'kubectl -n kube-system get cm kubeadm-config -o yaml'
@@ -712,8 +712,8 @@ k8s-worker    Ready    <none>          39s     v1.28.15
 ```bash
 root@k8s-control:~# kubectl get nodes -o wide
 NAME          STATUS   ROLES           AGE     VERSION   INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION      CONTAINER-RUNTIME
-k8s-control   Ready    control-plane   10m     v1.28.15   192.168.1.61   <none>        Ubuntu 26.04 LTS      7.0.0-14-generic     containerd://2.2.2
-k8s-worker    Ready    <none>          60s     v1.28.15   192.168.1.62   <none>        Ubuntu 26.04 LTS      7.0.0-14-generic     containerd://2.2.2
+k8s-control   Ready    control-plane   10m     v1.28.15   192.168.1.10   <none>        Ubuntu 26.04 LTS      7.0.0-14-generic     containerd://2.2.2
+k8s-worker    Ready    <none>          60s     v1.28.15   192.168.1.20   <none>        Ubuntu 26.04 LTS      7.0.0-14-generic     containerd://2.2.2
 ```
 
 ```bash
@@ -889,8 +889,8 @@ kubectl get hpa -n production
 # nginx-web-hpa   Deployment/nginx-web   0%/70%    2         6         2
 
 kubectl get nodes -o wide
-# k8s-control   Ready   control-plane   90m+   v1.28.15   192.168.1.61
-# k8s-worker    Ready   <none>          83m    v1.28.15   192.168.1.62
+# k8s-control   Ready   control-plane   90m+   v1.28.15   192.168.1.10
+# k8s-worker    Ready   <none>          83m    v1.28.15   192.168.1.20
 ```
 
 ### Troubleshooting Notes
@@ -919,7 +919,7 @@ kubectl get nodes -o wide
 ### NetworkPolicy Fix
 - `default-deny-ingress` blocked ingress controller from reaching nginx
 - Created `allow-ingress-to-nginx` allowing ingress-nginx namespace -> nginx-web:80
-- Verified: `curl -k https://192.168.1.61:30635/ -H "Host: k8s.local"` returns nginx welcome page
+- Verified: `curl -k https://192.168.1.10:30635/ -H "Host: k8s.local"` returns nginx welcome page
 
 ### Final Cluster State
 **Nodes:** 2 (control + worker), both Ready
@@ -929,7 +929,7 @@ kubectl get nodes -o wide
 **Networking:** Calico VXLAN, Tailscale on all nodes
 
 ### Known Issues
-- Ingress controller runs on worker (192.168.1.62); must use NodePort :30635 or route via worker
+- Ingress controller runs on worker (192.168.1.20); must use NodePort :30635 or route via worker
 - Control plane taint removed to share monitoring workload
 - Worker has 4GB RAM / 2 vCPU; may be tight under load
 

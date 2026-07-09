@@ -11,7 +11,7 @@
 |  | - kube-apiserver, etcd, scheduler, controller-manager      |  |
 |  | - Prometheus                                               |  |
 |  | - 4 GB RAM, 2 vCPU, 9.8 GB root disk (20 GB allocated)     |  |
-|  | - LAN: 192.168.1.61 | Tailscale: 100.88.40.106            |  |
+|  | - LAN: 192.168.1.10 | Tailscale: 100.64.0.1            |  |
 |  +------------------------------------------------------------+  |
 |  +------------------------------------------------------------+  |
 |  | k8s-worker (worker)                                        |  |
@@ -19,7 +19,7 @@
 |  | - Grafana, Alertmanager                                    |  |
 |  | - NGINX Ingress Controller, nginx-web, postgres            |  |
 |  | - 4 GB RAM, 2 vCPU, 38.2 GB disk (40 GB + LVM)            |  |
-|  | - LAN: 192.168.1.62 | Tailscale: 100.82.121.78            |  |
+|  | - LAN: 192.168.1.20 | Tailscale: 100.64.0.2            |  |
 |  +------------------------------------------------------------+  |
 +------------------------------------------------------------------+
 
@@ -27,7 +27,7 @@
 +------------------------------------------------------------------+
 | Remote laptop (work)                    Guest laptop              |
 | - kubectl, SSH, port-forward            - kubectl, SSH            |
-| - Tailscale: 100.121.129.50             - Tailscale (pending)     |
+| - Tailscale: 100.64.0.3             - Tailscale (pending)     |
 +------------------------------------------------------------------+
 ```
 

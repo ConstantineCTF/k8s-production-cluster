@@ -341,7 +341,7 @@ pg_isready
 
 ### Bash/System Commands (15+)
 ```bash
-ssh kube@100.88.40.106
+ssh kube@100.64.0.1
 scp -r <source> <dest>
 crontab -e
 grep -i "encryption-provider-config"
@@ -407,7 +407,7 @@ git log --oneline docs/ scripts/
 ### Local Access
 ```bash
 # On the control node
-scp kube@100.88.40.106:~/kubernetes-infrastructure/docs/*.md ~/local-folder/
+scp kube@100.64.0.1:~/kubernetes-infrastructure/docs/*.md ~/local-folder/
 
 # From the cluster
 kubectl get all -A | tee ~/cluster-status-$(date +%Y%m%d).txt

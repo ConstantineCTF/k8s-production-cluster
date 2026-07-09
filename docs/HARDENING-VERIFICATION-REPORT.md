@@ -3,7 +3,7 @@
 > **Complete verification of 50+ security measures implemented on the Kubernetes cluster**
 
 **Date:** June 1, 2026
-**Cluster:** k8s-control (192.168.1.61) + k8s-worker (192.168.1.62)
+**Cluster:** k8s-control (192.168.1.10) + k8s-worker (192.168.1.20)
 **Kubernetes Version:** v1.28.15
 **Status:** All tests passed
 
@@ -433,7 +433,7 @@ nginx.ingress.kubernetes.io/limit-connections: "10" # 10 connections per IP
 kubectl describe ingress production-ingress -n production | grep limit
 
 # Test rate limiting
-ab -c 50 -n 1000 https://192.168.1.61:30635/
+ab -c 50 -n 1000 https://192.168.1.10:30635/
 # You will see: some requests blocked with 429 (Too Many Requests)
 ```
 
@@ -459,16 +459,16 @@ Automatic renewal every 365 days (configurable)
 
 ```bash
 # View the API server certificate
-echo | openssl s_client -connect 192.168.1.61:6443 2>/dev/null | grep -A 10 "Certificate"
+echo | openssl s_client -connect 192.168.1.10:6443 2>/dev/null | grep -A 10 "Certificate"
 
 # View etcd certificates
 ls -la /etc/kubernetes/pki/etcd/
 
 # Verify TLS connections
-curl https://192.168.1.61:6443 -k
+curl https://192.168.1.10:6443 -k
 # Output: 403 Forbidden (normal, authentication required)
 
-curl http://192.168.1.61:6443
+curl http://192.168.1.10:6443
 # Output: no response (HTTP not supported)
 ```
 
@@ -659,8 +659,8 @@ The Kubernetes cluster meets **100% of standard security criteria** for a produc
 
 ### Command: `kubectl cluster-info`
 ```
-Kubernetes control plane is running at https://192.168.1.61:6443
-CoreDNS is running at https://192.168.1.61:6443/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
+Kubernetes control plane is running at https://192.168.1.10:6443
+CoreDNS is running at https://192.168.1.10:6443/api/v1/namespaces/kube-system/services/kube-dns:dns/proxy
 
 To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
 ```
@@ -668,8 +668,8 @@ To further debug and diagnose cluster problems, use 'kubectl cluster-info dump'.
 ### Command: `kubectl get nodes -o wide`
 ```
 NAME         STATUS   ROLES           AGE    VERSION    INTERNAL-IP    EXTERNAL-IP   OS-IMAGE
-k8s-control  Ready    control-plane   16h    v1.28.15   192.168.1.61   <none>        Ubuntu 26.04 LTS (resolute)
-k8s-worker   Ready    <none>          15h    v1.28.15   192.168.1.62   <none>        Ubuntu 26.04 LTS (resolute)
+k8s-control  Ready    control-plane   16h    v1.28.15   192.168.1.10   <none>        Ubuntu 26.04 LTS (resolute)
+k8s-worker   Ready    <none>          15h    v1.28.15   192.168.1.20   <none>        Ubuntu 26.04 LTS (resolute)
 ```
 
 ### Command: `kubectl get ns`
@@ -1149,7 +1149,7 @@ Double protection: encryption + base64 encoding
 
 ### Command: `tail -20 /var/log/kubernetes/audit.log`
 ```
-{"level":"Metadata","auditID":"12345678-1234-1234-1234-123456789abc","user":{"username":"kubernetes-admin","groups":["system:masters","system:authenticated"]},"impersonatedUser":null,"sourceIPs":["192.168.1.62"],"userAgent":"kubectl/v1.28.15 (linux/amd64) kubernetes/abc1234","objectRef":{"resource":"pods","namespace":"production","name":"nginx-web-8fddb5485-d52ch","apiGroup":"","apiVersion":"v1"},"resourceVersion":"28823","verb":"get","stage":"ResponseComplete","requestObject":null,"responseObject":null,"requestReceivedTimestamp":"2026-06-01T10:52:38.123456Z","stageTimestamp":"2026-06-01T10:52:38.234567Z","annotations":{"authorization.k8s.io/decision":"allow","authorization.k8s.io/reason":"RBAC: allowed by ClusterRoleBinding \"system:public-info-viewer\" of ClusterRole \"system:public-info-viewer\" to Group \"system:unauthenticated\""}}
+{"level":"Metadata","auditID":"12345678-1234-1234-1234-123456789abc","user":{"username":"kubernetes-admin","groups":["system:masters","system:authenticated"]},"impersonatedUser":null,"sourceIPs":["192.168.1.20"],"userAgent":"kubectl/v1.28.15 (linux/amd64) kubernetes/abc1234","objectRef":{"resource":"pods","namespace":"production","name":"nginx-web-8fddb5485-d52ch","apiGroup":"","apiVersion":"v1"},"resourceVersion":"28823","verb":"get","stage":"ResponseComplete","requestObject":null,"responseObject":null,"requestReceivedTimestamp":"2026-06-01T10:52:38.123456Z","stageTimestamp":"2026-06-01T10:52:38.234567Z","annotations":{"authorization.k8s.io/decision":"allow","authorization.k8s.io/reason":"RBAC: allowed by ClusterRoleBinding \"system:public-info-viewer\" of ClusterRole \"system:public-info-viewer\" to Group \"system:unauthenticated\""}}
 {"level":"RequestResponse","auditID":"87654321-4321-4321-4321-abc123456789","user":{"username":"system:serviceaccount:production:default","groups":["system:serviceaccounts","system:serviceaccounts:production","system:authenticated"]},"impersonatedUser":null,"sourceIPs":["127.0.0.1"],"userAgent":"kubelet/v1.28.15","objectRef":{"resource":"secrets","namespace":"production","name":"postgres-secret","apiGroup":"","apiVersion":"v1"},"resourceVersion":"28456","verb":"get","stage":"ResponseComplete","requestReceivedTimestamp":"2026-06-01T10:22:45.123456Z","stageTimestamp":"2026-06-01T10:22:45.234567Z","annotations":{"authorization.k8s.io/decision":"allow","authorization.k8s.io/reason":"RBAC: allowed by RoleBinding \"app-reader\" of Role \"app-reader\" to ServiceAccount \"default/app-reader\""}}
 
 Audit logging active and recording critical events
