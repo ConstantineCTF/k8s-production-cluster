@@ -25,9 +25,9 @@
 
                     Remote access via Tailscale
 +------------------------------------------------------------------+
-| Remote laptop (work)                    Guest laptop              |
-| - kubectl, SSH, port-forward            - kubectl, SSH            |
-| - Tailscale: 100.64.0.3             - Tailscale (pending)     |
+| Admin workstation                    |
+| - kubectl, SSH, port-forward         |
+| - Tailscale: 100.64.0.3              |
 +------------------------------------------------------------------+
 ```
 
@@ -48,7 +48,7 @@
 ## 3) Network Flow
 
 ```
-kubectl (remote laptop) --Tailscale:6443--> kube-apiserver   (TLS, cert with Tailscale SAN)
+kubectl (admin workstation) --Tailscale:6443--> kube-apiserver   (TLS, cert with Tailscale SAN)
 kubelet                    ------> kube-apiserver:6443 (TLS bootstrap)
 kube-proxy                 ------> kube-apiserver:6443 (kubeconfig)
 Overlay Calico (VXLAN)    <-----> Pod-to-Pod between nodes

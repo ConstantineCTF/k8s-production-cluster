@@ -140,7 +140,7 @@ kubeadm token create --print-join-command
 
 ## 9) Remote kubectl TLS Error
 
-**Symptom:** `kubectl` from the remote laptop returns TLS certificate errors.
+**Symptom:** `kubectl` from the admin workstation returns TLS certificate errors.
 
 **Cause:** The API server certificate does not include the Tailscale IP.
 

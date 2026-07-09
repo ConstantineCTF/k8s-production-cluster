@@ -20,7 +20,7 @@ scp root@100.64.0.1:~/kubernetes-infrastructure/kubeconfig ~/.kube/config
 kubectl get nodes -o wide
 ```
 
-> **Note**: If the device is not on the same local network as the VMs, **Tailscale is required**. LAN IPs (192.168.1.x) are only accessible from the home network. Tailscale IPs (100.x.x.x) work from anywhere.
+> **Note**: If the device is not on the same local network as the VMs, **Tailscale is required**. LAN IPs (192.168.1.x) are only accessible from the local network. Tailscale IPs (100.x.x.x) work from anywhere.
 
 ## Accessing Web Interfaces from a Browser
 

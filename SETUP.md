@@ -4,7 +4,7 @@
 
 ### Hardware
 - **Host machine (hosting VMs)**: 16 GB RAM, 60 GB+ free disk, VMware Workstation 17+
-- **Remote laptop (remote access)**: Tailscale, kubectl
+- **Admin workstation (remote access)**: Tailscale, kubectl
 
 ### VMs
 - 2 VMs Ubuntu Server 26.04 LTS (resolute)
@@ -263,8 +263,6 @@ Follow the URL to authenticate with your Tailscale account.
 
 **On host machine (Windows):** Download from https://tailscale.com/download, install, connect.
 
-**On remote laptop:** Same installation.
-
 Verify:
 ```bash
 tailscale status
@@ -451,7 +449,7 @@ kubectl taint nodes k8s-control node-role.kubernetes.io/control-plane:NoSchedule
 
 ---
 
-## Step 19 - Remote Access (from remote laptop)
+## Step 19 - Remote Access (from admin workstation)
 
 ```bash
 # Copy kubeconfig from control node (via Tailscale)

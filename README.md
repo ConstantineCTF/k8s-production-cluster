@@ -35,7 +35,7 @@
 
 ## Project Overview
 
-This project sets up a **complete and operational Kubernetes cluster** composed of **2 nodes** (1 control plane + 1 worker), hosted on 2 VMware Workstation 17.6 virtual machines running on a **home desktop**. Remote access is via **Tailscale** (WireGuard VPN) from a **remote work laptop**, with the possibility of adding a collaborator.
+This project sets up a **complete and operational Kubernetes cluster** composed of **2 nodes** (1 control plane + 1 worker), hosted on 2 VMware Workstation 17.6 virtual machines running on **dedicated servers**. Remote access is via **Tailscale** (WireGuard VPN).
 
 The infrastructure includes **real workloads** (nginx with auto-scaling, PostgreSQL with persistent storage), **complete monitoring** (Prometheus, Alertmanager, Grafana, kube-state-metrics, node-exporter), an **NGINX ingress controller** with TLS termination, and **zero-trust network policies**.
 
@@ -70,9 +70,9 @@ The infrastructure includes **real workloads** (nginx with auto-scaling, Postgre
 
                     Remote access via Tailscale VPN
 +------------------------------------------------------------------+
-| Remote laptop (work)               Guest laptop (invited)         |
-| - kubectl, SSH, port-forward       - kubectl, SSH                 |
-| - Tailscale: 100.64.0.3        - Tailscale (pending)          |
+| Admin workstation                     |
+| - kubectl, SSH, port-forward         |
+| - Tailscale: 100.64.0.3              |
 +------------------------------------------------------------------+
 ```
 
