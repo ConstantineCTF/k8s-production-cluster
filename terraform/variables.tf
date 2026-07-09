@@ -1,95 +1,95 @@
-# Variables vSphere/VMware
+# vSphere/VMware variables
 variable "vsphere_server" {
-  description = "Adresse du serveur vCenter/vSphere"
+  description = "vCenter/vSphere server address"
   type        = string
 }
 
 variable "vsphere_user" {
-  description = "Utilisateur vSphere"
+  description = "vSphere user"
   type        = string
 }
 
 variable "vsphere_password" {
-  description = "Mot de passe vSphere"
+  description = "vSphere password"
   type        = string
   sensitive   = true
 }
 
 variable "datacenter_name" {
-  description = "Nom du datacenter vSphere"
+  description = "vSphere datacenter name"
   type        = string
 }
 
 variable "resource_pool" {
-  description = "Nom du resource pool cible"
+  description = "Target resource pool name"
   type        = string
 }
 
 variable "datastore_name" {
-  description = "Nom du datastore pour les VMs"
+  description = "Datastore name for VMs"
   type        = string
 }
 
 variable "network_name" {
-  description = "Nom du réseau principal vSphere"
+  description = "vSphere primary network name"
   type        = string
 }
 
 variable "vm_network" {
-  description = "Nom logique du réseau VM invité"
+  description = "Guest VM network logical name"
   type        = string
   default     = "k8s-network"
 }
 
 variable "template_name" {
-  description = "Nom du template VM source"
+  description = "Source VM template name"
   type        = string
 }
 
-# Variables sizing des VMs
+# VM sizing variables
 variable "control_plane_cpu" {
-  description = "Nombre de vCPU pour le nœud control-plane"
+  description = "Number of vCPUs for the control-plane node"
   type        = number
   default     = 2
 }
 
 variable "control_plane_memory" {
-  description = "Mémoire (MB) du control-plane"
+  description = "Control-plane memory (MB)"
   type        = number
   default     = 4096
 }
 
 variable "control_plane_disk_gb" {
-  description = "Taille disque (GB) du control-plane"
+  description = "Control-plane disk size (GB)"
   type        = number
   default     = 40
 }
 
 variable "worker_cpu" {
-  description = "Nombre de vCPU par worker"
+  description = "Number of vCPUs per worker"
   type        = number
   default     = 2
 }
 
 variable "worker_memory" {
-  description = "Mémoire (MB) par worker"
+  description = "Memory (MB) per worker"
   type        = number
   default     = 4096
 }
 
 variable "worker_disk_gb" {
-  description = "Taille disque (GB) par worker"
+  description = "Disk size (GB) per worker"
   type        = number
   default     = 40
 }
 
 # Variables cluster
 variable "control_plane_ip" {
-  description = "Adresse IP du nœud control-plane"
+  description = "Control-plane node IP address"
   type        = string
 }
 
 variable "worker_ips" {
-  description = "Liste des adresses IP des nœuds workers"
+  description = "List of worker node IP addresses"
   type        = list(string)
 }

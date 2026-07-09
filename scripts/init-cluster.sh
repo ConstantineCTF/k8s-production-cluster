@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Détecte automatiquement la racine du repo pour éviter tout chemin absolu non portable.
-# Se place dans le dossier parent du script puis résout son chemin absolu.
+# Automatically detects the repo root to avoid non-portable absolute paths.
+# Moves to the script's parent directory then resolves its absolute path.
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NAMESPACE_FILE="${ROOT_DIR}/kubernetes/namespace.yaml"
 MONITORING_RULES_FILE="${ROOT_DIR}/monitoring/prometheus-rules.yaml"

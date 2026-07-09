@@ -74,7 +74,7 @@ health-check: ## Run health check script
 	./scripts/health-check.sh
 
 backup-etcd: ## Backup etcd (run on control node)
-	@echo "Executer sur le nœud de controle : sudo ./scripts/backup-etcd.sh"
+	@echo "Run on the control node: sudo ./scripts/backup-etcd.sh"
 
 smoke-tests: ## Run validation smoke tests (15 tests, 21 assertions)
 	./scripts/smoke-tests.sh --verbose
@@ -90,7 +90,7 @@ import-dashboards: ## Import the 5 Grafana dashboards
 	@echo "WARNING: If the password was reset via CLI, use 'admin' instead of the secret"
 	@GRAFANA_PWD=$$(kubectl get secret grafana-admin-secret -n monitoring -o jsonpath='{.data.admin-password}' | base64 -d); \
 	if [ -z "$$GRAFANA_PWD" ] || [ "$$GRAFANA_PWD" = "" ]; then \
-	  echo "Secret vide — mot de passe probablement reinitialise via CLI. Essayer 'admin'"; \
+	  echo "Empty secret — password probably reset via CLI. Try 'admin'"; \
 	  GRAFANA_PWD="admin"; \
 	fi; \
 	for dashboard in monitoring/grafana-dashboards/*.json; do \

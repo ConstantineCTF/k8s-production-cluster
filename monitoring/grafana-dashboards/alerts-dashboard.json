@@ -1,14 +1,14 @@
 {
-  "title": "Alertes et Incidents",
+  "title": "Alerts and Incidents",
   "uid": "alerts-overview",
-  "description": "Vue d'ensemble des alertes Prometheus, status, tendances",
+  "description": "Prometheus alerts overview, status, trends",
   "tags": ["alerts", "prometheus", "incidents", "monitoring"],
   "schemaVersion": 36,
   "version": 1,
   "timezone": "browser",
   "panels": [
     {
-      "title": "Alertes actives (firing)",
+      "title": "Active alerts (firing)",
       "type": "stat",
       "gridPos": {"w": 4, "h": 4, "x": 0, "y": 0},
       "options": {
@@ -27,13 +27,13 @@
       "targets": [
         {
           "expr": "count(ALERTS{alertstate='firing'})",
-          "legendFormat": "Alertes firing",
+          "legendFormat": "Alerts firing",
           "refId": "A"
         }
       ]
     },
     {
-      "title": "Alertes par sévérité",
+      "title": "Alerts by severity",
       "type": "stat",
       "gridPos": {"w": 4, "h": 4, "x": 4, "y": 0},
       "options": {
@@ -51,7 +51,7 @@
       "targets": [
         {
           "expr": "count(ALERTS{alertstate='firing',alertseverity='critical'}) or vector(0)",
-          "legendFormat": "Critiques",
+          "legendFormat": "Critical",
           "refId": "A"
         },
         {
@@ -62,7 +62,7 @@
       ]
     },
     {
-      "title": "Alertes résolues (24h)",
+      "title": "Resolved alerts (24h)",
       "type": "stat",
       "gridPos": {"w": 4, "h": 4, "x": 8, "y": 0},
       "options": {
@@ -75,35 +75,35 @@
       "targets": [
         {
           "expr": "count(ALERTS{alertstate='pending'}) or vector(0)",
-          "legendFormat": "Alertes résolues",
+          "legendFormat": "Resolved alerts",
           "refId": "A"
         }
       ]
     },
     {
-      "title": "Historique des alertes (24h)",
+      "title": "Alert history (24h)",
       "type": "graph",
       "gridPos": {"w": 12, "h": 8, "x": 0, "y": 4},
       "options": {"legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"}, "tooltip": {"mode": "multi"}},
       "targets": [
-        {"expr": "count(ALERTS{alertstate='firing',alertseverity='critical'})", "legendFormat": "Critiques", "refId": "A"},
+        {"expr": "count(ALERTS{alertstate='firing',alertseverity='critical'})", "legendFormat": "Critical", "refId": "A"},
         {"expr": "count(ALERTS{alertstate='firing',alertseverity='warning'})", "legendFormat": "Warnings", "refId": "B"},
         {"expr": "count(ALERTS{alertstate='firing',alertseverity='info'})", "legendFormat": "Info", "refId": "C"}
       ],
       "fieldConfig": {"defaults": {"unit": "none"}}
     },
     {
-      "title": "Top alertes par fréquence (24h)",
+      "title": "Top alerts by frequency (24h)",
       "type": "table",
       "gridPos": {"w": 12, "h": 8, "x": 0, "y": 12},
-      "options": {"sortBy": [{"desc": true, "displayName": "Compte"}]},
+      "options": {"sortBy": [{"desc": true, "displayName": "Count"}]},
       "transformations": [{"id": "groupBy", "options": {"fields": {"alertname": {"aggregations": [], "operation": "groupby"}, "alertstate": {"aggregations": [{"id": "count", "type": "count"}], "operation": "aggregate"}}}}],
       "targets": [
         {"expr": "ALERTS", "legendFormat": "", "refId": "A"}
       ]
     },
     {
-      "title": "Alertes par catégorie",
+      "title": "Alerts by category",
       "type": "piechart",
       "gridPos": {"w": 12, "h": 8, "x": 0, "y": 20},
       "options": {

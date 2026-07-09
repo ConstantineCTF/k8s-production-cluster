@@ -1,33 +1,33 @@
-# Recherche du datacenter cible
+# Look up the target datacenter
 data "vsphere_datacenter" "dc" {
   name = var.datacenter_name
 }
 
-# Recherche du datastore de stockage
+# Look up the storage datastore
 data "vsphere_datastore" "datastore" {
   name          = var.datastore_name
   datacenter_id = data.vsphere_datacenter.dc.id
 }
 
-# Recherche du réseau vSphere
+# Look up the vSphere network
 data "vsphere_network" "network" {
   name          = var.network_name
   datacenter_id = data.vsphere_datacenter.dc.id
 }
 
-# Recherche du resource pool
+# Look up the resource pool
 data "vsphere_resource_pool" "pool" {
   name          = var.resource_pool
   datacenter_id = data.vsphere_datacenter.dc.id
 }
 
-# Recherche du template VM source
+# Look up the source VM template
 data "vsphere_virtual_machine" "template" {
   name          = var.template_name
   datacenter_id = data.vsphere_datacenter.dc.id
 }
 
-# VM control-plane Kubernetes
+# Kubernetes control-plane VM
 resource "vsphere_virtual_machine" "control_plane" {
   name             = "k8s-control-plane"
   resource_pool_id = data.vsphere_resource_pool.pool.id
@@ -53,7 +53,7 @@ resource "vsphere_virtual_machine" "control_plane" {
   }
 }
 
-# VMs workers Kubernetes (créées à partir de la liste worker_ips)
+# Kubernetes worker VMs (created from the worker_ips list)
 resource "vsphere_virtual_machine" "worker" {
   count            = length(var.worker_ips)
   name             = "k8s-worker-${count.index + 1}"
@@ -80,7 +80,7 @@ resource "vsphere_virtual_machine" "worker" {
   }
 }
 
-# Snapshot initial optionnel pour rollback rapide
+# Optional initial snapshot for quick rollback
 resource "vsphere_virtual_machine_snapshot" "control_plane_initial" {
   virtual_machine_uuid = vsphere_virtual_machine.control_plane.uuid
   snapshot_name        = "initial-k8s-control-plane"

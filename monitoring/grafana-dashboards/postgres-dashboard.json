@@ -1,14 +1,14 @@
 {
   "title": "PostgreSQL - Performance & Health",
   "uid": "postgres-performance",
-  "description": "Tableau de bord complet pour PostgreSQL - connexions, performances, espace disque",
+  "description": "Full PostgreSQL dashboard - connections, performance, disk space",
   "tags": ["postgresql", "database", "production"],
   "schemaVersion": 36,
   "version": 1,
   "timezone": "browser",
   "panels": [
     {
-      "title": "État PostgreSQL",
+      "title": "PostgreSQL Status",
       "type": "stat",
       "gridPos": {"w": 4, "h": 4, "x": 0, "y": 0},
       "options": {
@@ -62,7 +62,7 @@
       ]
     },
     {
-      "title": "Connexions actives",
+      "title": "Active Connections",
       "type": "stat",
       "gridPos": {"w": 4, "h": 4, "x": 4, "y": 0},
       "options": {
@@ -98,13 +98,13 @@
       "targets": [
         {
           "expr": "pg_stat_activity_count",
-          "legendFormat": "Connexions",
+          "legendFormat": "Connections",
           "refId": "A"
         }
       ]
     },
     {
-      "title": "Taille de la base de données",
+      "title": "Database Size",
       "type": "stat",
       "gridPos": {"w": 4, "h": 4, "x": 8, "y": 0},
       "options": {
@@ -140,13 +140,13 @@
       "targets": [
         {
           "expr": "pg_database_size_bytes",
-          "legendFormat": "Taille DB",
+          "legendFormat": "DB Size",
           "refId": "A"
         }
       ]
     },
     {
-      "title": "Transactions par seconde",
+      "title": "Transactions per Second",
       "type": "graph",
       "gridPos": {"w": 12, "h": 8, "x": 0, "y": 4},
       "options": {
@@ -165,7 +165,7 @@
           "refId": "B"
         }
       ],
-      "title": "Transactions PostgreSQL",
+      "title": "PostgreSQL Transactions",
       "fieldConfig": {
         "defaults": {
           "unit": "cps"
@@ -173,7 +173,7 @@
       }
     },
     {
-      "title": "Durée des transactions actives",
+      "title": "Active Transaction Duration",
       "type": "graph",
       "gridPos": {"w": 12, "h": 8, "x": 0, "y": 12},
       "options": {
@@ -183,11 +183,11 @@
       "targets": [
         {
           "expr": "pg_stat_activity_max_tx_duration",
-          "legendFormat": "Durée max transaction (s)",
+          "legendFormat": "Max Transaction Duration (s)",
           "refId": "A"
         }
       ],
-      "title": "Durée des transactions",
+      "title": "Transaction Duration",
       "fieldConfig": {
         "defaults": {
           "unit": "s"
@@ -195,7 +195,7 @@
       }
     },
     {
-      "title": "Espace disque PostgreSQL",
+      "title": "PostgreSQL Disk Space",
       "type": "gauge",
       "gridPos": {"w": 6, "h": 8, "x": 0, "y": 20},
       "options": {
@@ -227,7 +227,7 @@
       "targets": [
         {
           "expr": "pg_database_size_bytes",
-          "labelFormat": "Taille DB",
+          "labelFormat": "DB Size",
           "refId": "A"
         }
       ]
@@ -265,7 +265,7 @@
       "targets": [
         {
           "expr": "kubelet_volume_stats_used_bytes{persistentvolumeclaim='postgres-pvc-postgres-0'} / kubelet_volume_stats_capacity_bytes{persistentvolumeclaim='postgres-pvc-postgres-0'} * 100",
-          "legendFormat": "Utilisation PVC (%)",
+          "legendFormat": "PVC Usage (%)",
           "refId": "A"
         }
       ]

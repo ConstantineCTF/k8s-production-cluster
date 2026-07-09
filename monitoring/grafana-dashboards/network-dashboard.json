@@ -1,14 +1,14 @@
 {
   "title": "Network Overview",
   "uid": "network-overview",
-  "description": "Traffic réseau, Ingress, DNS, erreurs réseau",
+  "description": "Network traffic, Ingress, DNS, network errors",
   "tags": ["network", "ingress", "dns", "monitoring"],
   "schemaVersion": 36,
   "version": 1,
   "timezone": "browser",
   "panels": [
     {
-      "title": "État Ingress Controller",
+      "title": "Ingress Controller Status",
       "type": "stat",
       "gridPos": {"w": 3, "h": 4, "x": 0, "y": 0},
       "options": {
@@ -29,7 +29,7 @@
       "targets": [{"expr": "up{job='kubernetes-service-endpoints',namespace='ingress-nginx'}", "legendFormat": "Ingress", "refId": "A"}]
     },
     {
-      "title": "Requêtes Ingress/s",
+      "title": "Ingress Requests/s",
       "type": "stat",
       "gridPos": {"w": 3, "h": 4, "x": 3, "y": 0},
       "options": {
@@ -42,7 +42,7 @@
       "targets": [{"expr": "sum(rate(nginx_ingress_controller_requests[5m]))", "legendFormat": "RPS", "refId": "A"}]
     },
     {
-      "title": "Erreurs Ingress 5xx",
+      "title": "Ingress 5xx Errors",
       "type": "stat",
       "gridPos": {"w": 3, "h": 4, "x": 6, "y": 0},
       "options": {
@@ -55,7 +55,7 @@
       "targets": [{"expr": "sum(rate(nginx_ingress_controller_requests{status=~'5..'}[5m])) / sum(rate(nginx_ingress_controller_requests[5m])) * 100", "legendFormat": "5xx %", "refId": "A"}]
     },
     {
-      "title": "Latence Ingress p99",
+      "title": "Ingress p99 Latency",
       "type": "stat",
       "gridPos": {"w": 3, "h": 4, "x": 9, "y": 0},
       "options": {
@@ -68,7 +68,7 @@
       "targets": [{"expr": "histogram_quantile(0.99, sum(rate(nginx_ingress_controller_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p99", "refId": "A"}]
     },
     {
-      "title": "Trafic Ingress par statut HTTP",
+      "title": "Ingress Traffic by HTTP Status",
       "type": "graph",
       "gridPos": {"w": 12, "h": 8, "x": 0, "y": 4},
       "options": {"legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"}, "tooltip": {"mode": "multi"}},
@@ -81,7 +81,7 @@
       "fieldConfig": {"defaults": {"unit": "rps"}}
     },
     {
-      "title": "Latence Ingress (p50/p95/p99)",
+      "title": "Ingress Latency (p50/p95/p99)",
       "type": "graph",
       "gridPos": {"w": 12, "h": 8, "x": 0, "y": 12},
       "options": {"legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"}, "tooltip": {"mode": "multi"}},
@@ -93,23 +93,23 @@
       "fieldConfig": {"defaults": {"unit": "s"}}
     },
     {
-      "title": "Résolution DNS CoreDNS",
+      "title": "CoreDNS Resolution",
       "type": "graph",
       "gridPos": {"w": 12, "h": 8, "x": 0, "y": 20},
       "options": {"legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"}, "tooltip": {"mode": "multi"}},
       "targets": [
-        {"expr": "rate(coredns_dns_requests_total[5m])", "legendFormat": "Requêtes/s", "refId": "A"},
-        {"expr": "rate(coredns_dns_responses_total{rcode='NOERROR'}[5m])", "legendFormat": "Succès/s", "refId": "B"}
+        {"expr": "rate(coredns_dns_requests_total[5m])", "legendFormat": "Requests/s", "refId": "A"},
+        {"expr": "rate(coredns_dns_responses_total{rcode='NOERROR'}[5m])", "legendFormat": "Successes/s", "refId": "B"}
       ],
       "fieldConfig": {"defaults": {"unit": "rps"}}
     },
     {
-      "title": "Erreurs DNS",
+      "title": "DNS Errors",
       "type": "graph",
       "gridPos": {"w": 12, "h": 8, "x": 0, "y": 28},
       "options": {"legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"}, "tooltip": {"mode": "multi"}},
       "targets": [
-        {"expr": "rate(coredns_dns_responses_total{rcode!='NOERROR'}[5m])", "legendFormat": "Erreurs DNS/s", "refId": "A"},
+        {"expr": "rate(coredns_dns_responses_total{rcode!='NOERROR'}[5m])", "legendFormat": "DNS Errors/s", "refId": "A"},
         {"expr": "rate(coredns_dns_responses_total{rcode='NXDOMAIN'}[5m])", "legendFormat": "NXDOMAIN/s", "refId": "B"},
         {"expr": "rate(coredns_dns_responses_total{rcode='SERVFAIL'}[5m])", "legendFormat": "SERVFAIL/s", "refId": "C"}
       ],

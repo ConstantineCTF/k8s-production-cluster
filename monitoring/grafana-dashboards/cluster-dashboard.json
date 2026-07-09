@@ -1,7 +1,7 @@
 {
   "id": null,
   "uid": "k8s-cluster-overview",
-  "title": "Kubernetes - Vue Cluster",
+  "title": "Kubernetes - Cluster View",
   "tags": ["kubernetes", "production"],
   "timezone": "browser",
   "schemaVersion": 39,
@@ -11,7 +11,7 @@
     {
       "id": 1,
       "type": "stat",
-      "title": "Nœuds Ready",
+      "title": "Nodes Ready",
       "gridPos": {"h": 4, "w": 3, "x": 0, "y": 0},
       "targets": [
         {
@@ -23,7 +23,7 @@
     {
       "id": 2,
       "type": "stat",
-      "title": "Pods total",
+      "title": "Total Pods",
       "gridPos": {"h": 4, "w": 3, "x": 3, "y": 0},
       "targets": [
         {
@@ -35,31 +35,31 @@
     {
       "id": 3,
       "type": "stat",
-      "title": "Pods en crash/restart",
+      "title": "Pods in Crash/Restart",
       "gridPos": {"h": 4, "w": 3, "x": 6, "y": 0},
       "targets": [
         {
           "expr": "sum(kube_pod_status_phase{phase=~\"Failed|Unknown\"}) + sum(kube_pod_restart_policy{}) - sum(kube_pod_status_phase{phase=\"Running\"})",
-          "legendFormat": "Problèmes"
+          "legendFormat": "Issues"
         }
       ]
     },
     {
       "id": 4,
       "type": "stat",
-      "title": "Neuds total",
+      "title": "Total Nodes",
       "gridPos": {"h": 4, "w": 3, "x": 9, "y": 0},
       "targets": [
         {
           "expr": "count(kube_node_info)",
-          "legendFormat": "Neuds"
+          "legendFormat": "Nodes"
         }
       ]
     },
     {
       "id": 5,
       "type": "stat",
-      "title": "CPU cluster moyen",
+      "title": "Average Cluster CPU",
       "gridPos": {"h": 4, "w": 3, "x": 12, "y": 0},
       "targets": [
         {
@@ -72,7 +72,7 @@
     {
       "id": 6,
       "type": "stat",
-      "title": "Memoire cluster utilisee",
+      "title": "Cluster Memory Used",
       "gridPos": {"h": 4, "w": 3, "x": 15, "y": 0},
       "targets": [
         {
@@ -85,12 +85,12 @@
     {
       "id": 7,
       "type": "stat",
-      "title": "Disque cluster utilise",
+      "title": "Cluster Disk Used",
       "gridPos": {"h": 4, "w": 3, "x": 18, "y": 0},
       "targets": [
         {
           "expr": "(1 - (sum(node_filesystem_avail_bytes{mountpoint=\"/\"}) / sum(node_filesystem_size_bytes{mountpoint=\"/\"}))) * 100",
-          "legendFormat": "Disque"
+          "legendFormat": "Disk"
         }
       ],
       "unit": "percent"
@@ -98,7 +98,7 @@
     {
       "id": 8,
       "type": "stat",
-      "title": "Pods par neud",
+      "title": "Pods per Node",
       "gridPos": {"h": 4, "w": 3, "x": 21, "y": 0},
       "targets": [
         {
@@ -110,7 +110,7 @@
     {
       "id": 9,
       "type": "timeseries",
-      "title": "CPU % par neud",
+      "title": "CPU % per Node",
       "gridPos": {"h": 8, "w": 8, "x": 0, "y": 4},
       "targets": [
         {
@@ -123,7 +123,7 @@
     {
       "id": 10,
       "type": "timeseries",
-      "title": "Memoire % par neud",
+      "title": "Memory % per Node",
       "gridPos": {"h": 8, "w": 8, "x": 8, "y": 4},
       "targets": [
         {
@@ -136,7 +136,7 @@
     {
       "id": 11,
       "type": "timeseries",
-      "title": "Disque % utilise par neud (/)",
+      "title": "Disk % Used per Node (/)",
       "gridPos": {"h": 8, "w": 8, "x": 16, "y": 4},
       "targets": [
         {
@@ -149,7 +149,7 @@
     {
       "id": 12,
       "type": "timeseries",
-      "title": "Network I/O par neud (octets/s)",
+      "title": "Network I/O per Node (bytes/s)",
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
       "targets": [
         {
@@ -166,7 +166,7 @@
     {
       "id": 13,
       "type": "timeseries",
-      "title": "Charge CPU par namespace",
+      "title": "CPU Load by Namespace",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
       "targets": [
         {
@@ -179,7 +179,7 @@
     {
       "id": 14,
       "type": "table",
-      "title": "Top 10 pods par CPU",
+      "title": "Top 10 Pods by CPU",
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
       "targets": [
         {
@@ -192,7 +192,7 @@
     {
       "id": 15,
       "type": "table",
-      "title": "Top 10 pods par memoire",
+      "title": "Top 10 Pods by Memory",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
       "targets": [
         {
@@ -206,7 +206,7 @@
     {
       "id": 16,
       "type": "barGauge",
-      "title": "CPU requests vs limites par namespace",
+      "title": "CPU Requests vs Limits by Namespace",
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 28},
       "targets": [
         {
@@ -223,7 +223,7 @@
     {
       "id": 17,
       "type": "barGauge",
-      "title": "Memoire requests vs limites par namespace",
+      "title": "Memory Requests vs Limits by Namespace",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 28},
       "targets": [
         {
@@ -240,7 +240,7 @@
     {
       "id": 18,
       "type": "table",
-      "title": "Pods par namespace",
+      "title": "Pods by Namespace",
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 36},
       "targets": [
         {
@@ -253,7 +253,7 @@
     {
       "id": 19,
       "type": "table",
-      "title": "Pods avec restart recents",
+      "title": "Pods with Recent Restarts",
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 36},
       "targets": [
         {
