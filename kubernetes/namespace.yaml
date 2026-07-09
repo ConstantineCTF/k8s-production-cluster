@@ -1,0 +1,56 @@
+# Production namespace for all workloads
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: production
+---
+# Namespace dedicated to monitoring (Prometheus, Grafana, Alertmanager)
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+---
+# Read-only ServiceAccount in the production namespace
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: app-reader
+  namespace: production
+---
+# Role limiting permissions to read pods, services and configmaps
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader
+  namespace: production
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services", "configmaps"]
+    verbs: ["get", "list", "watch"]
+---
+# Binding the pod-reader Role to the app-reader ServiceAccount
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pod-reader-binding
+  namespace: production
+subjects:
+  - kind: ServiceAccount
+    name: app-reader
+    namespace: production
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: pod-reader
+---
+# Zero-trust policy: block all inbound traffic by default
+# Specific authorizations are defined in separate policies
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: production
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress

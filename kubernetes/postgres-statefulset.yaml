@@ -1,0 +1,116 @@
+# PostgreSQL StatefulSet ready for production (single replica)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: postgres-secret
+  namespace: production
+  labels:
+    app: postgres
+type: Opaque
+stringData:
+  # Replace this value before applying (never commit a real secret)
+  # Generate: openssl rand -base64 18
+  POSTGRES_PASSWORD: "change-me-before-apply"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-headless
+  namespace: production
+  labels:
+    app: postgres
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true  # Allow DNS resolution even if pod not ready
+  selector:
+    app: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: postgres
+  namespace: production
+  labels:
+    app: postgres
+spec:
+  serviceName: postgres-headless
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: postgres
+              containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: "production_db"
+            - name: POSTGRES_USER
+              value: "app_user"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
+           resources:
+             requests:
+               cpu: "250m"
+               memory: "256Mi"
+             limits:
+               cpu: "1000m"
+               memory: "1Gi"
+           startupProbe:
+             exec:
+               command:
+                 - /bin/sh
+                 - -c
+                 - pg_isready -U "${POSTGRES_USER}" -d "${POSTGRES_DB}"
+             initialDelaySeconds: 0
+             periodSeconds: 10
+             timeoutSeconds: 5
+             failureThreshold: 30  # 30 * 10 = 300 seconds = 5 minutes max startup time
+           livenessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U "${POSTGRES_USER}" -d "${POSTGRES_DB}"
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -c
+                - pg_isready -U "${POSTGRES_USER}" -d "${POSTGRES_DB}"
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          volumeMounts:
+            - name: postgres-data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: postgres-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 10Gi

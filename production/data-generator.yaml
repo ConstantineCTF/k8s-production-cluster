@@ -1,0 +1,306 @@
+# Synthetic data generator for Grafana dashboards
+# Produces: structured logs, Prometheus metrics, HTTP traffic, Jaeger traces
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: data-generator
+  namespace: production
+data:
+  generate.py: |
+    import http.server
+    import json
+    import os
+    import random
+    import sys
+    import threading
+    import time
+    import urllib.request
+    from datetime import datetime, timezone
+
+    # --- Configuration ---
+    NGINX_URL = os.environ.get("NGINX_URL", "http://nginx-web.production.svc.cluster.local")
+    LOOP_INTERVAL = int(os.environ.get("LOOP_INTERVAL", "5"))
+    JAEGER_COLLECTOR = os.environ.get("JAEGER_COLLECTOR", "http://jaeger-collector.tracing.svc.cluster.local:4318")
+
+    # --- Log templates ---
+    LOG_TEMPLATES = {
+        "INFO": [
+            "Requête traitée en {duration}ms — {method} {path} → {status}",
+            "Cache hit pour la ressource {resource} (TTL {ttl}s)",
+            "Connexion base de données établie ({host}:{port})",
+            "Session utilisateur {user_id} créée depuis {ip}",
+            "Tâche planifiée {task} exécutée avec succès",
+            "Métrique {metric} mise à jour: {value}",
+            "File d'attente: {queue_size} messages en attente",
+            "Authentification réussie pour {user} (rôle: {role})",
+        ],
+        "WARN": [
+            "Temps de réponse élevé: {duration}ms (seuil: {threshold}ms) — {method} {path}",
+            "Utilisation mémoire à {pct}% sur le pod {pod}",
+            "Tentative de connexion échouée, nouvelle tentative {retry}/{max_retry}",
+            "Cache expiré pour {resource}, rechargement…",
+            "Requête rate-limitée pour {client_ip} ({current}/{limit} req/s)",
+            "Disque à {pct}% de capacité sur {mount}",
+        ],
+        "ERROR": [
+            "Échec de connexion à {service} — {error}",
+            "Requête invalide: {method} {path} — {reason}",
+            "Timeout sur {target} après {timeout}s",
+            "Erreur base de données: {query} — {error}",
+            "Format de réponse inattendu de {upstream}",
+            "Certificat TLS expiré pour {domain}",
+        ],
+        "DEBUG": [
+            "Headers: {headers}",
+            "Payload reçu: {payload_size} octets de {source}",
+            "Cache invalidation: key={key}, reason={reason}",
+            "Span {span_id} créée pour {operation}",
+        ],
+    }
+
+    # --- Prometheus metrics (exposed via /metrics) ---
+    METRICS = {
+        "total": 0,
+        "http_requests": 0,
+        "http_errors": 0,
+        "log_lines": 0,
+        "db_queries": 0,
+        "cache_hits": 0,
+        "cache_misses": 0,
+    }
+
+    METRICS_LOCK = threading.Lock()
+
+    def inc(name, val=1):
+        with METRICS_LOCK:
+            METRICS[name] = METRICS.get(name, 0) + val
+
+    # --- Log generation ---
+    def generate_log():
+        level = random.choices(
+            ["DEBUG", "INFO", "WARN", "ERROR"],
+            weights=[10, 55, 25, 10],
+            k=1
+        )[0]
+        template = random.choice(LOG_TEMPLATES[level])
+        ctx = {
+            "duration": random.randint(1, 5000),
+            "method": random.choice(["GET", "POST", "PUT", "DELETE", "PATCH"]),
+            "path": random.choice(["/", "/api/users", "/api/products", "/api/orders", "/health", "/metrics", "/login", "/static/css/main.css", "/api/v2/search"]),
+            "status": random.choices([200, 201, 204, 301, 400, 401, 403, 404, 500, 502, 503], weights=[50, 10, 5, 2, 5, 3, 2, 5, 3, 1, 1], k=1)[0],
+            "resource": random.choice(["product-cache", "user-session", "api-response", "static-assets", "db-connection-pool"]),
+            "ttl": random.randint(30, 3600),
+            "host": random.choice(["db-primary.prod", "redis-cache.prod", "api-gateway.prod"]),
+            "port": random.choice([5432, 6379, 8080, 8443]),
+            "user_id": random.randint(1000, 99999),
+            "ip": f"{random.randint(10,223)}.{random.randint(0,255)}.{random.randint(0,255)}.{random.randint(1,254)}",
+            "task": random.choice(["daily-report", "backup-job", "sync-elasticsearch", "cleanup-sessions", "send-notifications"]),
+            "metric": random.choice(["cpu_usage", "memory_usage", "request_latency", "error_rate", "throughput"]),
+            "value": round(random.uniform(0.1, 99.9), 2),
+            "queue_size": random.randint(0, 5000),
+            "user": random.choice(["alice", "bob", "charlie", "dave", "eve", "franck"]),
+            "role": random.choice(["admin", "editor", "viewer", "moderator"]),
+            "threshold": random.randint(500, 2000),
+            "pct": random.randint(50, 98),
+            "pod": f"app-{random.randint(1,6)}-{random.choice(['x9k2m', 'v3n8p', 'r5t1w', 'j7h4q'])}",
+            "retry": random.randint(1, 3),
+            "max_retry": 3,
+            "client_ip": f"{random.randint(10,223)}.{random.randint(0,255)}.{random.randint(0,255)}.{random.randint(1,254)}",
+            "current": random.randint(80, 120),
+            "limit": 100,
+            "mount": random.choice(["/data", "/var/lib/postgresql", "/mnt/backups"]),
+            "service": random.choice(["postgres", "redis", "elasticsearch", "prometheus"]),
+            "error": random.choice(["connection refused", "timeout", "broken pipe", "no route to host", "SSL handshake failed"]),
+            "reason": random.choice(["missing field", "invalid type", "too large", "unauthorized", "not found"]),
+            "timeout": random.randint(5, 60),
+            "target": random.choice(["upstream-api", "database", "auth-service", "payment-gateway"]),
+            "query": random.choice(["SELECT * FROM users", "INSERT INTO orders", "UPDATE products", "DELETE FROM sessions"]),
+            "upstream": random.choice(["api-v1", "api-v2", "auth-service"]),
+            "domain": random.choice(["example.com", "api.example.com", "admin.example.com"]),
+            "headers": json.dumps({"Content-Type": "application/json", "Authorization": "Bearer ***", "X-Request-ID": f"req-{random.randint(100000,999999)}"}),
+            "payload_size": random.randint(64, 65536),
+            "source": random.choice(["client", "webhook", "cronjob", "replica"]),
+            "key": f"cache:{random.randint(1000,9999)}",
+            "span_id": f"{random.randint(10**15, 10**16-1):x}",
+            "operation": random.choice(["process_order", "get_user", "search_products", "render_page", "auth_check"]),
+        }
+        msg = template.format(**ctx)
+        ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+        log = f"[{ts}] [{level}] [{os.environ.get('HOSTNAME','generator')}] {msg}"
+        print(log, flush=True)
+        inc("log_lines")
+        return level, ctx
+
+    # --- HTTP traffic to nginx ---
+    def hit_nginx():
+        try:
+            paths = ["/", "/api/health", "/api/users", "/api/products"]
+            path = random.choice(paths)
+            url = f"{NGINX_URL}{path}"
+            req = urllib.request.Request(url)
+            resp = urllib.request.urlopen(req, timeout=3)
+            inc("http_requests")
+            return resp.status
+        except Exception as e:
+            inc("http_errors")
+            return 0
+
+    # --- Traces to Jaeger ---
+    def send_trace(level, ctx):
+        if level == "DEBUG":
+            return
+        try:
+            trace_id = f"{random.randint(10**15, 10**16-1):032x}"
+            span_id = f"{random.randint(10**15, 10**16-1):016x}"
+            now_ns = int(time.time() * 1_000_000_000)
+            duration_ms = ctx.get("duration", random.randint(1, 1000))
+            duration_ns = duration_ms * 1_000_000
+            status_code = 1 if level == "ERROR" else 0
+
+            body = {
+                "resourceSpans": [{
+                    "resource": {
+                        "attributes": [
+                            {"key": "service.name", "value": {"stringValue": "data-generator"}},
+                            {"key": "k8s.namespace.name", "value": {"stringValue": "production"}},
+                        ]
+                    },
+                    "scopeSpans": [{
+                        "scope": {"name": "data-generator"},
+                        "spans": [{
+                            "traceId": trace_id,
+                            "spanId": span_id,
+                            "name": ctx.get("operation", "generate_log"),
+                            "kind": 3,
+                            "startTimeUnixNano": now_ns - duration_ns,
+                            "endTimeUnixNano": now_ns,
+                            "attributes": [
+                                {"key": "log.level", "value": {"stringValue": level}},
+                                {"key": "http.method", "value": {"stringValue": ctx.get("method", "GET")}},
+                                {"key": "http.path", "value": {"stringValue": ctx.get("path", "/")}},
+                                {"key": "http.status_code", "value": {"intValue": str(ctx.get("status", 200))}},
+                            ],
+                            "status": {"code": status_code},
+                        }]
+                    }]
+                }]
+            }
+            data = json.dumps(body).encode()
+            req = urllib.request.Request(
+                f"{JAEGER_COLLECTOR}/v1/traces",
+                data=data,
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
+            urllib.request.urlopen(req, timeout=2)
+        except Exception:
+            pass
+
+    # --- HTTP metrics server ---
+    class MetricsHandler(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            if self.path == "/metrics":
+                with METRICS_LOCK:
+                    metrics = METRICS.copy()
+                uptime = int(time.time() - _start_time)
+                body = (
+                    "# HELP generator_log_lines_total Total log lines generated\n"
+                    "# TYPE generator_log_lines_total counter\n"
+                    f"generator_log_lines_total {metrics['log_lines']}\n"
+                    "# HELP generator_http_requests_total Total HTTP requests to nginx\n"
+                    "# TYPE generator_http_requests_total counter\n"
+                    f"generator_http_requests_total {metrics['http_requests']}\n"
+                    "# HELP generator_http_errors_total Total HTTP errors\n"
+                    "# TYPE generator_http_errors_total counter\n"
+                    f"generator_http_errors_total {metrics['http_errors']}\n"
+                    "# HELP generator_uptime_seconds Generator uptime\n"
+                    "# TYPE generator_uptime_seconds gauge\n"
+                    f"generator_uptime_seconds {uptime}\n"
+                )
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(body.encode())
+            else:
+                self.send_response(404)
+                self.end_headers()
+
+        def log_message(self, format, *args):
+            pass
+
+    _start_time = time.time()
+
+    def run_metrics_server():
+        server = http.server.HTTPServer(("0.0.0.0", 8080), MetricsHandler)
+        server.serve_forever()
+
+    # --- Main loop ---
+    def main():
+        metrics_thread = threading.Thread(target=run_metrics_server, daemon=True)
+        metrics_thread.start()
+
+        cycle = 0
+        while True:
+            cycle += 1
+            level, ctx = generate_log()
+            hit_nginx()
+            if cycle % 3 == 0:
+                send_trace(level, ctx)
+            time.sleep(LOOP_INTERVAL)
+
+    if __name__ == "__main__":
+        main()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: data-generator
+  namespace: production
+  labels:
+    app: data-generator
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: data-generator
+  template:
+    metadata:
+      labels:
+        app: data-generator
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+        kubernetes.io/log_collect: "true"
+    spec:
+      containers:
+        - name: generator
+          image: docker.io/library/python:3.12-alpine
+          command:
+            - python
+            - /scripts/generate.py
+          ports:
+            - containerPort: 8080
+              name: metrics
+          env:
+            - name: NGINX_URL
+              value: http://nginx-web.production.svc.cluster.local
+            - name: LOOP_INTERVAL
+              value: "3"
+            - name: JAEGER_COLLECTOR
+              value: http://jaeger-collector.tracing.svc.cluster.local:4318
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+          volumeMounts:
+            - name: scripts
+              mountPath: /scripts
+      volumes:
+        - name: scripts
+          configMap:
+            name: data-generator
+            defaultMode: 0755

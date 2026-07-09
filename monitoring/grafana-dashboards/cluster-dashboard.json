@@ -1,0 +1,291 @@
+{
+  "id": null,
+  "uid": "k8s-cluster-overview",
+  "title": "Kubernetes - Vue Cluster",
+  "tags": ["kubernetes", "production"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Nœuds Ready",
+      "gridPos": {"h": 4, "w": 3, "x": 0, "y": 0},
+      "targets": [
+        {
+          "expr": "sum(kube_node_status_condition{condition=\"Ready\",status=\"true\"})",
+          "legendFormat": "Ready"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Pods total",
+      "gridPos": {"h": 4, "w": 3, "x": 3, "y": 0},
+      "targets": [
+        {
+          "expr": "count(kube_pod_info)",
+          "legendFormat": "Pods"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Pods en crash/restart",
+      "gridPos": {"h": 4, "w": 3, "x": 6, "y": 0},
+      "targets": [
+        {
+          "expr": "sum(kube_pod_status_phase{phase=~\"Failed|Unknown\"}) + sum(kube_pod_restart_policy{}) - sum(kube_pod_status_phase{phase=\"Running\"})",
+          "legendFormat": "Problèmes"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Neuds total",
+      "gridPos": {"h": 4, "w": 3, "x": 9, "y": 0},
+      "targets": [
+        {
+          "expr": "count(kube_node_info)",
+          "legendFormat": "Neuds"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "CPU cluster moyen",
+      "gridPos": {"h": 4, "w": 3, "x": 12, "y": 0},
+      "targets": [
+        {
+          "expr": "100 - (avg by(instance)(irate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)",
+          "legendFormat": "CPU"
+        }
+      ],
+      "unit": "percent"
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Memoire cluster utilisee",
+      "gridPos": {"h": 4, "w": 3, "x": 15, "y": 0},
+      "targets": [
+        {
+          "expr": "(1 - (sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes))) * 100",
+          "legendFormat": "RAM"
+        }
+      ],
+      "unit": "percent"
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Disque cluster utilise",
+      "gridPos": {"h": 4, "w": 3, "x": 18, "y": 0},
+      "targets": [
+        {
+          "expr": "(1 - (sum(node_filesystem_avail_bytes{mountpoint=\"/\"}) / sum(node_filesystem_size_bytes{mountpoint=\"/\"}))) * 100",
+          "legendFormat": "Disque"
+        }
+      ],
+      "unit": "percent"
+    },
+    {
+      "id": 8,
+      "type": "stat",
+      "title": "Pods par neud",
+      "gridPos": {"h": 4, "w": 3, "x": 21, "y": 0},
+      "targets": [
+        {
+          "expr": "count by(node) (kube_pod_info)",
+          "legendFormat": "{{node}}"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "CPU % par neud",
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 4},
+      "targets": [
+        {
+          "expr": "100 - (avg by(instance)(irate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "unit": "percent"
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "Memoire % par neud",
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 4},
+      "targets": [
+        {
+          "expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "unit": "percent"
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "Disque % utilise par neud (/)",
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 4},
+      "targets": [
+        {
+          "expr": "(1 - (node_filesystem_avail_bytes{mountpoint=\"/\",fstype!=\"\"} / node_filesystem_size_bytes{mountpoint=\"/\",fstype!=\"\"})) * 100",
+          "legendFormat": "{{instance}}"
+        }
+      ],
+      "unit": "percent"
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Network I/O par neud (octets/s)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 12},
+      "targets": [
+        {
+          "expr": "irate(node_network_receive_bytes_total{device!=\"lo\"}[5m])",
+          "legendFormat": "RX {{instance}} - {{device}}"
+        },
+        {
+          "expr": "irate(node_network_transmit_bytes_total{device!=\"lo\"}[5m])",
+          "legendFormat": "TX {{instance}} - {{device}}"
+        }
+      ],
+      "unit": "Bps"
+    },
+    {
+      "id": 13,
+      "type": "timeseries",
+      "title": "Charge CPU par namespace",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 12},
+      "targets": [
+        {
+          "expr": "sum by(namespace) (rate(container_cpu_usage_seconds_total{container!=\"\"}[5m]))",
+          "legendFormat": "{{namespace}}"
+        }
+      ],
+      "unit": "cores"
+    },
+    {
+      "id": 14,
+      "type": "table",
+      "title": "Top 10 pods par CPU",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+      "targets": [
+        {
+          "expr": "sort_desc(topk(10, sum by(pod, namespace) (rate(container_cpu_usage_seconds_total{container!=\"\"}[5m]))))",
+          "format": "table",
+          "legendFormat": "{{pod}} ({{namespace}})"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "type": "table",
+      "title": "Top 10 pods par memoire",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
+      "targets": [
+        {
+          "expr": "sort_desc(topk(10, sum by(pod, namespace) (container_memory_usage_bytes{container!=\"\"})))",
+          "format": "table",
+          "legendFormat": "{{pod}} ({{namespace}})"
+        }
+      ],
+      "unit": "bytes"
+    },
+    {
+      "id": 16,
+      "type": "barGauge",
+      "title": "CPU requests vs limites par namespace",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 28},
+      "targets": [
+        {
+          "expr": "sum by(namespace) (kube_pod_container_resource_requests{resource=\"cpu\"})",
+          "legendFormat": "requests {{namespace}}"
+        },
+        {
+          "expr": "sum by(namespace) (kube_pod_container_resource_limits{resource=\"cpu\"})",
+          "legendFormat": "limits {{namespace}}"
+        }
+      ],
+      "unit": "cores"
+    },
+    {
+      "id": 17,
+      "type": "barGauge",
+      "title": "Memoire requests vs limites par namespace",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 28},
+      "targets": [
+        {
+          "expr": "sum by(namespace) (kube_pod_container_resource_requests{resource=\"memory\"})",
+          "legendFormat": "requests {{namespace}}"
+        },
+        {
+          "expr": "sum by(namespace) (kube_pod_container_resource_limits{resource=\"memory\"})",
+          "legendFormat": "limits {{namespace}}"
+        }
+      ],
+      "unit": "bytes"
+    },
+    {
+      "id": 18,
+      "type": "table",
+      "title": "Pods par namespace",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 36},
+      "targets": [
+        {
+          "expr": "count by(namespace) (kube_pod_info)",
+          "format": "table",
+          "legendFormat": "{{namespace}}"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "type": "table",
+      "title": "Pods avec restart recents",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 36},
+      "targets": [
+        {
+          "expr": "sort_desc(topk(20, kube_pod_status_phase{phase=\"Running\"} + on(pod, namespace) (sum by(pod, namespace) (kube_pod_container_status_restarts_total) > 0)))",
+          "format": "table",
+          "legendFormat": "{{pod}} ({{namespace}})"
+        }
+      ]
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {"value": "Prometheus"},
+        "hide": 0,
+        "label": "Datasource"
+      }
+    ]
+  },
+  "time": {"from": "now-1h", "to": "now"},
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "type": "dashboard",
+        "name": "Annotations & Alerts",
+        "enable": true,
+        "hide": true
+      }
+    ]
+  }
+}

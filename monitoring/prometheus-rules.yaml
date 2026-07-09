@@ -1,0 +1,435 @@
+# Complete Prometheus alerting rules
+# Categories: Kubernetes, Capacity, Network, Storage, Security, Application
+# Database commented out (no PostgreSQL exporter deployed)
+# Ingress/nginx rules require exporters or metrics port (10254) exposed
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: production-alert-rules
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: kube-prometheus-stack
+    alert-group: production
+spec:
+  groups:
+    # ============================================================
+    # KUBERNETES INFRASTRUCTURE (8 rules)
+    # ============================================================
+    - name: kubernetes.rules
+      interval: 30s
+      rules:
+        - alert: NodeNotReady
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 5m
+          labels:
+            severity: critical
+            team: platform
+            category: kubernetes
+          annotations:
+            summary: "Nœud Kubernetes non prêt"
+            description: "Le nœud {{ $labels.node }} est en état NotReady depuis plus de 5 minutes."
+            runbook: "scripts/runbooks/runbook-node-not-ready.md"
+            action: "SSH vers le nœud, vérifier kubelet et containerd: sudo systemctl status kubelet; sudo journalctl -u kubelet --no-pager -n 50"
+
+        - alert: PodCrashLoopBackOff
+          expr: max_over_time(kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"}[5m]) >= 1
+          for: 5m
+          labels:
+            severity: critical
+            team: platform
+            category: kubernetes
+          annotations:
+            summary: "Pod en CrashLoopBackOff"
+            description: "Le pod {{ $labels.pod }} dans {{ $labels.namespace }} est en CrashLoopBackOff depuis plus de 5 minutes."
+            runbook: "scripts/runbooks/runbook-pod-crashloop.md"
+
+        - alert: KubeletDown
+          expr: up{job="kubelet"} == 0
+          for: 2m
+          labels:
+            severity: critical
+            team: platform
+            category: kubernetes
+          annotations:
+            summary: "Kubelet arrêté"
+            description: "Kubelet sur {{ $labels.node }} est inaccessible."
+            action: "SSH au nœud et redémarrer kubelet: sudo systemctl restart kubelet"
+
+        - alert: KubePodNotReady
+          expr: kube_pod_status_phase{phase!="Running",phase!="Succeeded"} > 0
+          for: 10m
+          labels:
+            severity: warning
+            team: platform
+            category: kubernetes
+          annotations:
+            summary: "Pod {{ $labels.pod }} pas prêt depuis >10min"
+            description: "Le pod {{ $labels.pod }} dans {{ $labels.namespace }} n'est pas prêt."
+            action: "kubectl describe pod -n {{ $labels.namespace }} {{ $labels.pod }}"
+
+        - alert: KubeDeploymentReplicasMismatch
+          expr: kube_deployment_status_replicas_available != kube_deployment_spec_replicas
+          for: 10m
+          labels:
+            severity: warning
+            team: platform
+            category: kubernetes
+          annotations:
+            summary: "Réplicas indisponibles"
+            description: "Deployment {{ $labels.deployment }} dans {{ $labels.namespace }} n'a que {{ $value }} réplicas disponibles sur {{ $labels.replicas }} attendus."
+            action: "kubectl describe deployment -n {{ $labels.namespace }} {{ $labels.deployment }}"
+
+        - alert: KubeJobFailed
+          expr: kube_job_status_failed > 0
+          for: 5m
+          labels:
+            severity: warning
+            team: platform
+            category: kubernetes
+          annotations:
+            summary: "Job CronJob échoué"
+            description: "Le job {{ $labels.job_name }} a échoué."
+            action: "kubectl describe job {{ $labels.job_name }}"
+
+        - alert: KubeVersionMismatch
+          expr: count(count by (git_version) (kube_node_info)) > 1
+          for: 10m
+          labels:
+            severity: warning
+            team: platform
+            category: kubernetes
+          annotations:
+            summary: "Versions Kubernetes incohérentes entre nœuds"
+            description: "Des nœuds ont des versions différentes de Kubernetes."
+
+        - alert: KubeAPIRequestErrors
+          expr: sum(rate(apiserver_request_total{code=~"5.."}[5m])) / sum(rate(apiserver_request_total[5m])) > 0.05
+          for: 5m
+          labels:
+            severity: critical
+            team: platform
+            category: kubernetes
+          annotations:
+            summary: "Erreurs API server > 5%"
+            description: "Le taux d'erreur de l'API server est de {{ $value | humanizePercentage }}."
+
+    # ============================================================
+# DATABASE - PostgreSQL (4 rules - COMMENTED OUT: no PostgreSQL exporter deployed)
+# Deploy a postgres-exporter (sidecar) to enable these rules
+    # ============================================================
+    #- name: database.rules
+    #  interval: 30s
+    #  rules:
+    #    - alert: PostgresDown
+    #      expr: pg_up == 0
+    #      for: 1m
+    #      labels:
+    #        severity: critical
+    #        team: sre
+    #        category: database
+    #      annotations:
+    #        summary: "PostgreSQL is down"
+    #        description: "PostgreSQL in production is unreachable."
+    #        runbook: "scripts/runbooks/runbook-postgres-down.md"
+    #        action: "kubectl exec -n production postgres-0 -- pg_isready"
+    #
+    #    - alert: PostgresHighConnectionCount
+    #      expr: pg_stat_activity_count > 50
+    #      for: 5m
+    #      labels:
+    #        severity: warning
+    #        team: sre
+    #        category: database
+    #      annotations:
+    #        summary: "High PostgreSQL connections"
+    #        description: "Number of PostgreSQL connections: {{ $value }} (threshold: 50)"
+    #        action: "kubectl exec -n production postgres-0 -- psql -U postgres -c 'SELECT count(*) FROM pg_stat_activity;'"
+    #
+    #    - alert: PostgresLongRunningQueries
+    #      expr: pg_stat_activity_max_tx_duration > 300
+    #      for: 5m
+    #      labels:
+    #        severity: warning
+    #        team: sre
+    #        category: database
+    #      annotations:
+    #        summary: "Long-running PostgreSQL transactions"
+    #        description: "Transaction running for more than 300 seconds."
+    #        action: "kubectl exec -n production postgres-0 -- psql -U postgres -c \"SELECT pid, now() - pg_stat_activity.query_start AS duration, query, state FROM pg_stat_activity WHERE state != 'idle' ORDER BY duration DESC LIMIT 5;\""
+    #
+    #    - alert: PostgresDiskUsage
+    #      expr: pg_database_size_bytes / 1e9 > 8
+    #      for: 5m
+    #      labels:
+    #        severity: warning
+    #        team: sre
+    #        category: database
+    #      annotations:
+    #        summary: "High PostgreSQL disk space"
+    #        description: "Database uses {{ $value }}GB (threshold: 8GB out of 10GB)"
+    #        action: "kubectl exec -n production postgres-0 -- psql -U postgres -c 'SELECT pg_database_size(current_database())/1e9 AS size_gb;'"
+
+    # ============================================================
+    # CAPACITY & RESOURCES (6 rules)
+    # ============================================================
+    - name: capacity.rules
+      interval: 30s
+      rules:
+        - alert: HighClusterCPUUsage
+          expr: 100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m]))) > 80
+          for: 5m
+          labels:
+            severity: warning
+            team: sre
+            category: capacity
+          annotations:
+            summary: "Utilisation CPU cluster élevée (>80%)"
+            description: "L'utilisation CPU moyenne du cluster dépasse 80% depuis 5 minutes."
+
+        - alert: HighClusterMemoryUsage
+          expr: 100 * (1 - (sum(node_memory_MemAvailable_bytes) / sum(node_memory_MemTotal_bytes))) > 85
+          for: 5m
+          labels:
+            severity: warning
+            team: sre
+            category: capacity
+          annotations:
+            summary: "Utilisation mémoire cluster élevée (>85%)"
+            description: "L'utilisation mémoire moyenne du cluster dépasse 85% depuis 5 minutes."
+
+        - alert: NodeCPUUsage
+          expr: 100 * (1 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) by (instance)) > 90
+          for: 10m
+          labels:
+            severity: warning
+            team: sre
+            category: capacity
+          annotations:
+            summary: "CPU nœud {{ $labels.instance }} > 90%"
+            description: "Utilisation CPU sur {{ $labels.instance }}: {{ $value }}%"
+            action: "kubectl top node; ssh au nœud et vérifier les processus"
+
+        - alert: NodeMemoryUsage
+          expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 90
+          for: 10m
+          labels:
+            severity: warning
+            team: sre
+            category: capacity
+          annotations:
+            summary: "Mémoire nœud > 90%"
+            description: "Mémoire sur {{ $labels.instance }}: {{ $value }}%"
+            action: "kubectl top node; vérifier les pods utilisant le plus de mémoire"
+
+        - alert: NodeDiskUsage
+          expr: 100 * (1 - node_filesystem_avail_bytes{mountpoint="/",fstype!="tmpfs"} / node_filesystem_size_bytes{mountpoint="/",fstype!="tmpfs"}) > 85
+          for: 5m
+          labels:
+            severity: warning
+            team: sre
+            category: capacity
+          annotations:
+            summary: "Disque nœud {{ $labels.instance }} > 85%"
+            description: "Espace disque utilisé: {{ $value }}%"
+            action: "ssh au nœud et exécuter: df -h; du -sh /var/log/*"
+
+        - alert: PodResourceLimit
+          expr: kube_pod_container_resource_limits{resource="memory"} > 0
+          for: 5m
+          labels:
+            severity: info
+            team: sre
+            category: capacity
+          annotations:
+            summary: "Limites de ressources configurées"
+            description: "Le pod {{ $labels.pod }} a des limites configurées: mémoire {{ $labels.resource }}"
+
+    # ============================================================
+    # NETWORK (4 rules — Ingress requires exporter with port 10254 exposed)
+    # ============================================================
+    - name: network.rules
+      interval: 30s
+      rules:
+        - alert: IngressHighErrorRate
+          expr: sum(rate(nginx_ingress_controller_requests{status=~"5.."}[5m])) / sum(rate(nginx_ingress_controller_requests[5m])) > 0.05
+          for: 5m
+          labels:
+            severity: critical
+            team: sre
+            category: network
+          annotations:
+            summary: "Erreurs Ingress > 5%"
+            description: "Le taux d'erreur 5xx du contrôleur Ingress est de {{ $value | humanizePercentage }}."
+            action: "kubectl logs -n ingress-nginx -l app.kubernetes.io/name=ingress-nginx --tail=100"
+
+        - alert: IngressHighLatency
+          expr: histogram_quantile(0.99, sum(rate(nginx_ingress_controller_request_duration_seconds_bucket[5m])) by (le, host)) > 3
+          for: 5m
+          labels:
+            severity: warning
+            team: sre
+            category: network
+          annotations:
+            summary: "Latence Ingress élevée (p99 > 3s)"
+            description: "Le 99e percentile de latence pour {{ $labels.host }} est de {{ $value }}s."
+
+        - alert: NetworkPacketDrop
+          expr: rate(node_network_receive_drop_total[5m]) > 0.1
+          for: 5m
+          labels:
+            severity: warning
+            team: sre
+            category: network
+          annotations:
+            summary: "Pertes de paquets réseau"
+            description: "Pertes réseau sur {{ $labels.device }} de {{ $labels.instance }}: {{ $value }} paquets/s."
+            action: "ssh au nœud: ip -s link show {{ $labels.device }}"
+
+        - alert: DNSResolutionFailed
+          expr: rate(coredns_dns_responses_total{rcode!="NOERROR"}[5m]) / rate(coredns_dns_responses_total[5m]) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+            team: sre
+            category: network
+          annotations:
+            summary: "Échecs de résolution DNS > 5%"
+            description: "Taux d'échec DNS: {{ $value | humanizePercentage }}."
+            action: "kubectl logs -n kube-system -l k8s-app=kube-dns --tail=50"
+
+    # ============================================================
+    # STORAGE (4 rules)
+    # ============================================================
+    - name: storage.rules
+      interval: 30s
+      rules:
+        - alert: PersistentVolumeFull
+          expr: kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 0.85
+          for: 5m
+          labels:
+            severity: warning
+            team: sre
+            category: storage
+          annotations:
+            summary: "Volume persistant proche de la saturation"
+            description: "PVC {{ $labels.persistentvolumeclaim }} dans {{ $labels.namespace }}: {{ $value | humanizePercentage }} utilisé."
+            action: "kubectl get pvc -n {{ $labels.namespace }}; kubectl describe pvc {{ $labels.persistentvolumeclaim }} -n {{ $labels.namespace }}"
+
+        - alert: PersistentVolumeFullCritical
+          expr: kubelet_volume_stats_used_bytes / kubelet_volume_stats_capacity_bytes > 0.95
+          for: 2m
+          labels:
+            severity: critical
+            team: sre
+            category: storage
+          annotations:
+            summary: "Volume persistant CRITIQUE (>95%)"
+            description: "PVC {{ $labels.persistentvolumeclaim }} dans {{ $labels.namespace }}: {{ $value | humanizePercentage }} utilisé."
+
+        - alert: PVCPending
+          expr: kube_persistentvolumeclaim_status_phase{phase="Pending"} > 0
+          for: 10m
+          labels:
+            severity: warning
+            team: sre
+            category: storage
+          annotations:
+            summary: "PVC en attente"
+            description: "PVC {{ $labels.persistentvolumeclaim }} dans {{ $labels.namespace }} est en statut Pending."
+            action: "kubectl describe pvc {{ $labels.persistentvolumeclaim }} -n {{ $labels.namespace }}"
+
+        - alert: StorageClassNotDefault
+          expr: kube_storageclass_info{annotation_storageclass_kubernetes_io_is_default_class=""} == 1
+          for: 0m
+          labels:
+            severity: info
+            team: sre
+            category: storage
+          annotations:
+            summary: "StorageClass non par défaut"
+            description: "StorageClass {{ $labels.storageclass }} n'est pas configurée comme défaut."
+
+    # ============================================================
+    # SECURITY (4 rules — CertificateExpiringSoon requires cert-manager ServiceMonitor)
+    # ============================================================
+    - name: security.rules
+      interval: 30s
+      rules:
+        - alert: NetworkPolicyDefaultDeny
+          expr: count(kube_networkpolicy_annotations{annotation_name="kubernetes.io/metadata.name", annotation_value="production"}) > 0
+          for: 0m
+          labels:
+            severity: info
+            team: security
+            category: security
+          annotations:
+            summary: "Politique réseau par défaut active"
+            description: "Le namespace production utilise default-deny-ingress (modèle zero-trust)."
+
+        - alert: SecretAccessAudit
+          expr: rate(apiserver_request_total{resource="secrets",verb=~"get|list|watch|update|delete"}[5m]) > 5
+          for: 5m
+          labels:
+            severity: warning
+            team: security
+            category: security
+          annotations:
+            summary: "Accès fréquent aux secrets"
+            description: "{{ $value }} requêtes/sec aux secrets Kubernetes."
+            runbook: "scripts/runbooks/runbook-secret-access-audit.md"
+
+        - alert: RoleBindingChange
+          expr: changes(kube_rolebinding_created[1h]) > 5
+          for: 0m
+          labels:
+            severity: warning
+            team: security
+            category: security
+          annotations:
+            summary: "Changement fréquent des RoleBindings"
+            description: "Plus de 5 modifications de RoleBindings dans la dernière heure."
+
+        - alert: CertificateExpiringSoon
+          expr: certmanager_certificate_expiration_seconds > 0 and certmanager_certificate_expiration_seconds < 604800
+          for: 1h
+          labels:
+            severity: warning
+            team: security
+            category: security
+          annotations:
+            summary: "Certificat expirant dans moins de 7 jours"
+            description: "Le certificat {{ $labels.name }} expire dans {{ $value | humanizeDuration }}."
+            action: "kubectl describe certificate -n {{ $labels.namespace }} {{ $labels.name }}"
+
+    # ============================================================
+    # APPLICATION (2 rules — NginxHighResponseTime and ApplicationErrorRate commented out, no exporter)
+    # ============================================================
+    - name: application.rules
+      interval: 30s
+      rules:
+        - alert: NginxDown
+          expr: kube_pod_status_phase{namespace="production",phase="Running"} == 0
+          for: 1m
+          labels:
+            severity: critical
+            team: sre
+            category: application
+          annotations:
+            summary: "Nginx n'est plus accessible"
+            description: "Aucun pod nginx-web en état Running dans production depuis {{ $value }}s."
+            action: "kubectl get pods -n production -l app=nginx-web"
+
+# NginxHighResponseTime and ApplicationErrorRate require an nginx exporter (stub_status)
+# or an nginx-exporter sidecar. Not currently deployed.
+
+        - alert: HPAMaxReplicas
+          expr: kube_horizontalpodautoscaler_status_current_replicas == kube_horizontalpodautoscaler_spec_max_replicas
+          for: 15m
+          labels:
+            severity: warning
+            team: sre
+            category: application
+          annotations:
+            summary: "HPA au maximum de replicas"
+            description: "HPA {{ $labels.horizontalpodautoscaler }} a atteint le max de {{ $value }} replicas."
+            action: "kubectl describe hpa {{ $labels.horizontalpodautoscaler }} -n {{ $labels.namespace }}"

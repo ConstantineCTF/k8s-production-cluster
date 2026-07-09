@@ -1,0 +1,176 @@
+{
+  "title": "Application Health",
+  "uid": "application-health",
+  "description": "Santé des applications nginx, HPA, taux d'erreur, performances",
+  "tags": ["application", "nginx", "hpa", "production"],
+  "schemaVersion": 36,
+  "version": 1,
+  "timezone": "browser",
+  "panels": [
+    {
+      "title": "État nginx",
+      "type": "stat",
+      "gridPos": {"w": 3, "h": 4, "x": 0, "y": 0},
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [
+            {"options": {"0": {"color": "red", "text": "DOWN"}, "1": {"color": "green", "text": "UP"}}, "type": "value"}
+          ],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}
+        }
+      },
+      "targets": [{"expr": "up{job='kubernetes-pods',namespace='production'}", "legendFormat": "nginx", "refId": "A"}]
+    },
+    {
+      "title": "Pods nginx",
+      "type": "stat",
+      "gridPos": {"w": 3, "h": 4, "x": 3, "y": 0},
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]},
+          "unit": "none"
+        }
+      },
+      "targets": [
+        {
+          "expr": "kube_deployment_status_replicas_available{deployment='nginx-web',namespace='production'}",
+          "legendFormat": "Disponibles",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "HPA - Replicas",
+      "type": "stat",
+      "gridPos": {"w": 3, "h": 4, "x": 6, "y": 0},
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "expr": "kube_horizontalpodautoscaler_status_current_replicas{horizontalpodautoscaler='nginx-hpa',namespace='production'}",
+          "legendFormat": "Actuels",
+          "refId": "A"
+        },
+        {
+          "expr": "kube_horizontalpodautoscaler_spec_max_replicas{horizontalpodautoscaler='nginx-hpa',namespace='production'}",
+          "legendFormat": "Max",
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 5}]},
+          "unit": "none"
+        }
+      }
+    },
+    {
+      "title": "Utilisation CPU HPA",
+      "type": "stat",
+      "gridPos": {"w": 3, "h": 4, "x": 9, "y": 0},
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 50}, {"color": "red", "value": 70}]},
+          "unit": "percent"
+        }
+      },
+      "targets": [
+        {
+          "expr": "kube_horizontalpodautoscaler_metadata_generation{horizontalpodautoscaler='nginx-hpa',namespace='production'}",
+          "legendFormat": "CPU Target",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Requêtes HTTP nginx",
+      "type": "graph",
+      "gridPos": {"w": 12, "h": 8, "x": 0, "y": 4},
+      "options": {
+        "legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(nginx_http_requests_total{namespace='production'}[5m]))",
+          "legendFormat": "Requêtes/s",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {"defaults": {"unit": "rps"}}
+    },
+    {
+      "title": "Temps de réponse nginx (p50/p95/p99)",
+      "type": "graph",
+      "gridPos": {"w": 12, "h": 8, "x": 0, "y": 12},
+      "options": {
+        "legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {"expr": "histogram_quantile(0.50, sum(rate(nginx_http_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p50", "refId": "A"},
+        {"expr": "histogram_quantile(0.95, sum(rate(nginx_http_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p95", "refId": "B"},
+        {"expr": "histogram_quantile(0.99, sum(rate(nginx_http_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p99", "refId": "C"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}}
+    },
+    {
+      "title": "Taux d'erreur HTTP (4xx/5xx)",
+      "type": "graph",
+      "gridPos": {"w": 12, "h": 8, "x": 0, "y": 20},
+      "options": {
+        "legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {"expr": "sum(rate(nginx_http_requests_total{status=~'4..'}[5m])) / sum(rate(nginx_http_requests_total[5m])) * 100", "legendFormat": "4xx %", "refId": "A"},
+        {"expr": "sum(rate(nginx_http_requests_total{status=~'5..'}[5m])) / sum(rate(nginx_http_requests_total[5m])) * 100", "legendFormat": "5xx %", "refId": "B"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "percent"}}
+    },
+    {
+      "title": "Replicas HPA au fil du temps",
+      "type": "graph",
+      "gridPos": {"w": 12, "h": 8, "x": 0, "y": 28},
+      "options": {
+        "legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {"expr": "kube_horizontalpodautoscaler_status_current_replicas{horizontalpodautoscaler='nginx-hpa'}", "legendFormat": "Replicas", "refId": "A"},
+        {"expr": "kube_horizontalpodautoscaler_spec_min_replicas{horizontalpodautoscaler='nginx-hpa'}", "legendFormat": "Min", "refId": "B"},
+        {"expr": "kube_horizontalpodautoscaler_spec_max_replicas{horizontalpodautoscaler='nginx-hpa'}", "legendFormat": "Max", "refId": "C"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "none"}}
+    }
+  ],
+  "refresh": "30s",
+  "time": {"from": "now-1h", "to": "now"}
+}

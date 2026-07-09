@@ -1,0 +1,20 @@
+# PodMonitor to scrape data-generator metrics (port 8080)
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: data-generator
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: data-generator
+    app.kubernetes.io/part-of: kubernetes-infrastructure
+spec:
+  selector:
+    matchLabels:
+      app: data-generator
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+  namespaceSelector:
+    matchNames:
+      - production

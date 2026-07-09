@@ -1,0 +1,121 @@
+{
+  "title": "Network Overview",
+  "uid": "network-overview",
+  "description": "Traffic réseau, Ingress, DNS, erreurs réseau",
+  "tags": ["network", "ingress", "dns", "monitoring"],
+  "schemaVersion": 36,
+  "version": 1,
+  "timezone": "browser",
+  "panels": [
+    {
+      "title": "État Ingress Controller",
+      "type": "stat",
+      "gridPos": {"w": 3, "h": 4, "x": 0, "y": 0},
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [
+            {"options": {"0": {"color": "red", "text": "DOWN"}, "1": {"color": "green", "text": "UP"}}, "type": "value"}
+          ],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}
+        }
+      },
+      "targets": [{"expr": "up{job='kubernetes-service-endpoints',namespace='ingress-nginx'}", "legendFormat": "Ingress", "refId": "A"}]
+    },
+    {
+      "title": "Requêtes Ingress/s",
+      "type": "stat",
+      "gridPos": {"w": 3, "h": 4, "x": 3, "y": 0},
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 50}, {"color": "red", "value": 90}]}, "unit": "rps"}},
+      "targets": [{"expr": "sum(rate(nginx_ingress_controller_requests[5m]))", "legendFormat": "RPS", "refId": "A"}]
+    },
+    {
+      "title": "Erreurs Ingress 5xx",
+      "type": "stat",
+      "gridPos": {"w": 3, "h": 4, "x": 6, "y": 0},
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 5}, {"color": "red", "value": 10}]}, "unit": "percent"}},
+      "targets": [{"expr": "sum(rate(nginx_ingress_controller_requests{status=~'5..'}[5m])) / sum(rate(nginx_ingress_controller_requests[5m])) * 100", "legendFormat": "5xx %", "refId": "A"}]
+    },
+    {
+      "title": "Latence Ingress p99",
+      "type": "stat",
+      "gridPos": {"w": 3, "h": 4, "x": 9, "y": 0},
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 1}, {"color": "red", "value": 3}]}, "unit": "s"}},
+      "targets": [{"expr": "histogram_quantile(0.99, sum(rate(nginx_ingress_controller_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p99", "refId": "A"}]
+    },
+    {
+      "title": "Trafic Ingress par statut HTTP",
+      "type": "graph",
+      "gridPos": {"w": 12, "h": 8, "x": 0, "y": 4},
+      "options": {"legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"}, "tooltip": {"mode": "multi"}},
+      "targets": [
+        {"expr": "sum(rate(nginx_ingress_controller_requests{status=~'2..'}[5m]))", "legendFormat": "2xx", "refId": "A"},
+        {"expr": "sum(rate(nginx_ingress_controller_requests{status=~'3..'}[5m]))", "legendFormat": "3xx", "refId": "B"},
+        {"expr": "sum(rate(nginx_ingress_controller_requests{status=~'4..'}[5m]))", "legendFormat": "4xx", "refId": "C"},
+        {"expr": "sum(rate(nginx_ingress_controller_requests{status=~'5..'}[5m]))", "legendFormat": "5xx", "refId": "D"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "rps"}}
+    },
+    {
+      "title": "Latence Ingress (p50/p95/p99)",
+      "type": "graph",
+      "gridPos": {"w": 12, "h": 8, "x": 0, "y": 12},
+      "options": {"legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"}, "tooltip": {"mode": "multi"}},
+      "targets": [
+        {"expr": "histogram_quantile(0.50, sum(rate(nginx_ingress_controller_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p50", "refId": "A"},
+        {"expr": "histogram_quantile(0.95, sum(rate(nginx_ingress_controller_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p95", "refId": "B"},
+        {"expr": "histogram_quantile(0.99, sum(rate(nginx_ingress_controller_request_duration_seconds_bucket[5m])) by (le))", "legendFormat": "p99", "refId": "C"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}}
+    },
+    {
+      "title": "Résolution DNS CoreDNS",
+      "type": "graph",
+      "gridPos": {"w": 12, "h": 8, "x": 0, "y": 20},
+      "options": {"legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"}, "tooltip": {"mode": "multi"}},
+      "targets": [
+        {"expr": "rate(coredns_dns_requests_total[5m])", "legendFormat": "Requêtes/s", "refId": "A"},
+        {"expr": "rate(coredns_dns_responses_total{rcode='NOERROR'}[5m])", "legendFormat": "Succès/s", "refId": "B"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "rps"}}
+    },
+    {
+      "title": "Erreurs DNS",
+      "type": "graph",
+      "gridPos": {"w": 12, "h": 8, "x": 0, "y": 28},
+      "options": {"legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"}, "tooltip": {"mode": "multi"}},
+      "targets": [
+        {"expr": "rate(coredns_dns_responses_total{rcode!='NOERROR'}[5m])", "legendFormat": "Erreurs DNS/s", "refId": "A"},
+        {"expr": "rate(coredns_dns_responses_total{rcode='NXDOMAIN'}[5m])", "legendFormat": "NXDOMAIN/s", "refId": "B"},
+        {"expr": "rate(coredns_dns_responses_total{rcode='SERVFAIL'}[5m])", "legendFormat": "SERVFAIL/s", "refId": "C"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "rps"}}
+    }
+  ],
+  "refresh": "30s",
+  "time": {"from": "now-1h", "to": "now"}
+}

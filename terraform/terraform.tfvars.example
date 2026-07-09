@@ -1,0 +1,33 @@
+# Copier ce fichier en terraform.tfvars et adapter les valeurs
+# cp terraform.tfvars.example terraform.tfvars
+#
+# ⚠️ Ne jamais commiter terraform.tfvars avec de vrais identifiants.
+
+# ===== CREDENTIALS vSphere =====
+vsphere_server   = "vcenter.example.com"        # Adresse du vCenter/ESXi
+vsphere_user     = "administrator@vsphere.local"
+vsphere_password = "CHANGE_ME"                  # Mot de passe sensible
+
+# ===== INFRASTRUCTURE vSphere =====
+datacenter_name = "Datacenter"
+resource_pool   = "Resources"
+datastore_name  = "datastore1"
+network_name    = "VM Network"                  # Réseau vSphere côté hyperviseur
+vm_network      = "k8s-network"                 # Nom logique côté OS invité
+
+# ===== TEMPLATE VM =====
+template_name = "ubuntu-22.04-cloud-init"       # Template VM préparée avec cloud-init
+
+# ===== SIZING CONTROL PLANE =====
+control_plane_cpu     = 4                       # Recommandé: 2-4 en pré-prod
+control_plane_memory  = 8192                    # MB
+control_plane_disk_gb = 50                      # GB
+
+# ===== SIZING WORKERS =====
+worker_cpu     = 4
+worker_memory  = 8192                           # MB
+worker_disk_gb = 50                             # GB
+
+# ===== IPs CLUSTER =====
+control_plane_ip = "192.168.100.10"
+worker_ips       = ["192.168.100.11", "192.168.100.12"]

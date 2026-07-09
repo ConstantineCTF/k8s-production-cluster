@@ -1,0 +1,79 @@
+# Grafana Helm values
+admin:
+  existingSecret: grafana-admin-secret
+  userKey: admin-user
+  passwordKey: admin-password
+
+# initChownData: disabled because chown fails on local-path-provisioner's hostPath
+# PVC permissions fixed manually via debug pod (chmod 777)
+initChownData:
+  enabled: false
+
+env:
+  GF_SERVER_HTTP_ADDR: "0.0.0.0"
+
+securityContext:
+  runAsUser: 472
+  runAsGroup: 472
+  fsGroup: 472
+  fsGroupChangePolicy: "OnRootMismatch"
+
+containerSecurityContext:
+  runAsUser: 472
+  runAsGroup: 472
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+persistence:
+  enabled: true
+  type: pvc
+  size: 10Gi
+  accessModes:
+    - ReadWriteOnce
+
+resources:
+  requests:
+    cpu: 200m
+    memory: 256Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+service:
+  type: ClusterIP
+  port: 80
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        url: http://kps-kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
+        isDefault: true
+      - name: Loki
+        type: loki
+        access: proxy
+        url: http://loki-gateway.logging.svc.cluster.local:3100
+        isDefault: false
+      - name: Jaeger
+        type: jaeger
+        access: proxy
+        url: http://jaeger-query.tracing.svc.cluster.local:16686
+        isDefault: false
+
+plugins:
+  # grafana-piechart-panel is built-in since Grafana 8.x
+
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  hosts:
+    - grafana.k8s.local
+  tls:
+    - secretName: grafana-selfsigned-tls
+      hosts:
+        - grafana.k8s.local

@@ -1,0 +1,40 @@
+# ServiceMonitor to scrape cert-manager metrics (port 9402)
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cert-manager
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/part-of: kubernetes-infrastructure
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cert-manager
+  endpoints:
+    - port: tcp-prometheus-servicemonitor
+      interval: 30s
+      path: /metrics
+  namespaceSelector:
+    matchNames:
+      - cert-manager
+---
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: cert-manager-cainjector
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: cert-manager
+    app.kubernetes.io/part-of: kubernetes-infrastructure
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: cert-manager-cainjector
+  endpoints:
+    - port: tcp-prometheus-servicemonitor
+      interval: 30s
+      path: /metrics
+  namespaceSelector:
+    matchNames:
+      - cert-manager

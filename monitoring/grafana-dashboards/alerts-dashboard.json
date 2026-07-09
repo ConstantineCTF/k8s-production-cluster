@@ -1,0 +1,123 @@
+{
+  "title": "Alertes et Incidents",
+  "uid": "alerts-overview",
+  "description": "Vue d'ensemble des alertes Prometheus, status, tendances",
+  "tags": ["alerts", "prometheus", "incidents", "monitoring"],
+  "schemaVersion": 36,
+  "version": 1,
+  "timezone": "browser",
+  "panels": [
+    {
+      "title": "Alertes actives (firing)",
+      "type": "stat",
+      "gridPos": {"w": 4, "h": 4, "x": 0, "y": 0},
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 1}, {"color": "red", "value": 5}]},
+          "unit": "none"
+        }
+      },
+      "targets": [
+        {
+          "expr": "count(ALERTS{alertstate='firing'})",
+          "legendFormat": "Alertes firing",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Alertes par sévérité",
+      "type": "stat",
+      "gridPos": {"w": 4, "h": 4, "x": 4, "y": 0},
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 1}, {"color": "red", "value": 3}]}
+        }
+      },
+      "targets": [
+        {
+          "expr": "count(ALERTS{alertstate='firing',alertseverity='critical'}) or vector(0)",
+          "legendFormat": "Critiques",
+          "refId": "A"
+        },
+        {
+          "expr": "count(ALERTS{alertstate='firing',alertseverity='warning'}) or vector(0)",
+          "legendFormat": "Warnings",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "title": "Alertes résolues (24h)",
+      "type": "stat",
+      "gridPos": {"w": 4, "h": 4, "x": 8, "y": 0},
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "fieldConfig": {"defaults": {"thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}, "unit": "none"}},
+      "targets": [
+        {
+          "expr": "count(ALERTS{alertstate='pending'}) or vector(0)",
+          "legendFormat": "Alertes résolues",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "title": "Historique des alertes (24h)",
+      "type": "graph",
+      "gridPos": {"w": 12, "h": 8, "x": 0, "y": 4},
+      "options": {"legend": {"calcs": ["mean", "max", "min"], "displayMode": "table", "placement": "right"}, "tooltip": {"mode": "multi"}},
+      "targets": [
+        {"expr": "count(ALERTS{alertstate='firing',alertseverity='critical'})", "legendFormat": "Critiques", "refId": "A"},
+        {"expr": "count(ALERTS{alertstate='firing',alertseverity='warning'})", "legendFormat": "Warnings", "refId": "B"},
+        {"expr": "count(ALERTS{alertstate='firing',alertseverity='info'})", "legendFormat": "Info", "refId": "C"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "none"}}
+    },
+    {
+      "title": "Top alertes par fréquence (24h)",
+      "type": "table",
+      "gridPos": {"w": 12, "h": 8, "x": 0, "y": 12},
+      "options": {"sortBy": [{"desc": true, "displayName": "Compte"}]},
+      "transformations": [{"id": "groupBy", "options": {"fields": {"alertname": {"aggregations": [], "operation": "groupby"}, "alertstate": {"aggregations": [{"id": "count", "type": "count"}], "operation": "aggregate"}}}}],
+      "targets": [
+        {"expr": "ALERTS", "legendFormat": "", "refId": "A"}
+      ]
+    },
+    {
+      "title": "Alertes par catégorie",
+      "type": "piechart",
+      "gridPos": {"w": 12, "h": 8, "x": 0, "y": 20},
+      "options": {
+        "displayLabels": ["name", "value", "percent"],
+        "legend": {"displayMode": "table", "placement": "right", "values": ["value", "percent"]},
+        "pieType": "pie",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "tooltip": {"mode": "multi"}
+      },
+      "targets": [
+        {"expr": "count(ALERTS{alertstate='firing'}) by (alertseverity)", "legendFormat": "", "refId": "A"}
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "time": {"from": "now-24h", "to": "now"}
+}

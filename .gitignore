@@ -1,0 +1,35 @@
+# Secrets and credentials
+*.pem
+*.key
+*.crt
+*.p12
+*.kubeconfig
+kubeconfig
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraform.lock.hcl
+terraform.tfvars
+*.auto.tfvars
+
+# Kubernetes sensibles
+**/secrets*.yaml
+**/*secret*.yaml
+!/kubernetes/secret-example.yaml
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs et temporaires
+*.log
+tmp/

@@ -1,0 +1,25 @@
+# Network policy allowing the Ingress controller to reach nginx
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-ingress-to-nginx
+  namespace: production
+spec:
+  podSelector:
+    matchLabels:
+      app: nginx-web
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ingress-nginx
+      ports:
+        - port: 80
+    - from:
+        - podSelector:
+            matchLabels:
+              app: data-generator
+      ports:
+        - port: 80

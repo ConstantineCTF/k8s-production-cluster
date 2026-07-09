@@ -1,0 +1,155 @@
+# AlertManager configuration for notifications
+# Apply with: kubectl apply -f .helm-values/alertmanager-config.yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: alertmanager-kps-kube-prometheus-stack-alertmanager
+  namespace: monitoring
+stringData:
+  alertmanager.yaml: |
+    global:
+      resolve_timeout: 5m
+      slack_api_url: 'https://hooks.slack.com/services/REPLACE-WITH-YOUR-SLACK-WEBHOOK'
+      smtp_smarthost: 'smtp.gmail.com:587'
+      smtp_from: 'alertmanager@k8s-cluster.local'
+      smtp_auth_username: 'admin@example.com'
+      smtp_auth_password: 'REPLACE-WITH-YOUR-GMAIL-APP-PASSWORD'
+      smtp_require_tls: true
+
+    # Templates directory commented out — not mounted by default, create if needed
+    # templates:
+    #   - '/etc/alertmanager/templates/*.tmpl'
+
+    route:
+      receiver: 'default-receiver'
+      group_by: ['namespace', 'severity', 'alertname']
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+
+      routes:
+        - receiver: 'critical-receiver'
+          match:
+            severity: critical
+          repeat_interval: 1h
+          continue: true
+
+        - receiver: 'warning-receiver'
+          match:
+            severity: warning
+          repeat_interval: 4h
+
+        - receiver: 'security-receiver'
+          match:
+            category: security
+          repeat_interval: 30m
+
+        - receiver: 'capacity-receiver'
+          match:
+            category: capacity
+          repeat_interval: 2h
+
+        - receiver: 'database-receiver'
+          match:
+            category: database
+          repeat_interval: 5m
+
+    receivers:
+      - name: 'default-receiver'
+        slack_configs:
+          - channel: '#k8s-alerts'
+            title: '[{{ .Status | toUpper }}] {{ .GroupLabels.alertname }}'
+            text: >-
+              {{ range .Alerts }}
+                *Alert:* {{ .Annotations.summary }}
+                *Description:* {{ .Annotations.description }}
+                *Severity:* {{ .Labels.severity }}
+                *Namespace:* {{ .Labels.namespace }}
+                *Graph:* {{ .GeneratorURL }}
+              {{ end }}
+            send_resolved: true
+
+      - name: 'critical-receiver'
+        email_configs:
+          - to: 'admin@example.com'
+            send_resolved: true
+            headers:
+              subject: '[CRITICAL] Kubernetes Alert - {{ .GroupLabels.alertname }}'
+        slack_configs:
+          - channel: '#k8s-critical'
+            title: '[CRITICAL] {{ .GroupLabels.alertname }}'
+            text: >-
+              {{ range .Alerts }}
+                *ALERT:* {{ .Annotations.summary }}
+                *Severity:* CRITICAL
+                *Namespace:* {{ .Labels.namespace }}
+                *Pod:* {{ .Labels.pod }}
+                *Description:* {{ .Annotations.description }}
+                *Action:* {{ .Annotations.runbook }}
+              {{ end }}
+            send_resolved: true
+
+      - name: 'warning-receiver'
+        slack_configs:
+          - channel: '#k8s-warnings'
+            title: '[WARNING] {{ .GroupLabels.alertname }}'
+            text: >-
+              {{ range .Alerts }}
+                *Alert:* {{ .Annotations.summary }}
+                *Description:* {{ .Annotations.description }}
+              {{ end }}
+            send_resolved: true
+
+      - name: 'security-receiver'
+        slack_configs:
+          - channel: '#k8s-security'
+            title: '[SECURITY] {{ .GroupLabels.alertname }}'
+            text: >-
+              {{ range .Alerts }}
+                *Security Alert:* {{ .Annotations.summary }}
+                *Details:* {{ .Annotations.description }}
+                *Runbook:* {{ .Annotations.runbook }}
+              {{ end }}
+            send_resolved: true
+
+      - name: 'capacity-receiver'
+        email_configs:
+          - to: 'admin@example.com'
+            send_resolved: true
+            headers:
+              subject: '[CAPACITY] Kubernetes Resource Alert'
+        slack_configs:
+          - channel: '#k8s-capacity'
+            title: '[CAPACITY] {{ .GroupLabels.alertname }}'
+            text: >-
+              {{ range .Alerts }}
+                *Resource:* {{ .Labels.resource }}
+                *Current:* {{ .Annotations.current_value }}
+                *Threshold:* {{ .Annotations.threshold }}
+              {{ end }}
+            send_resolved: true
+
+      - name: 'database-receiver'
+        slack_configs:
+          - channel: '#k8s-database'
+            title: '[DB] {{ .GroupLabels.alertname }}'
+            text: >-
+              {{ range .Alerts }}
+                *Database Alert:* {{ .Annotations.summary }}
+                *Description:* {{ .Annotations.description }}
+                *Runbook:* {{ .Annotations.runbook }}
+              {{ end }}
+            send_resolved: true
+
+    inhibit_rules:
+      - source_match:
+          severity: critical
+        target_match:
+          severity: warning
+        equal: ['namespace', 'alertname']
+
+      - source_match:
+          category: capacity
+        target_match_re:
+          severity: warning|info
+        equal: ['namespace']

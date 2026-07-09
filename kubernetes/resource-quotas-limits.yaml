@@ -1,0 +1,159 @@
+# Resource Quotas and Limit Ranges to control resource usage
+# Prevent resource exhaustion and enforce resource discipline
+
+---
+# Production Namespace: ResourceQuota
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: production-quota
+  namespace: production
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: "8Gi"
+    limits.cpu: "8"
+    limits.memory: "16Gi"
+    pods: "20"
+    persistentvolumeclaims: "5"
+    services: "10"
+
+---
+# Production Namespace: LimitRange (Container only, not Pod)
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: production-limits
+  namespace: production
+spec:
+  limits:
+    - type: Container
+      max:
+        cpu: "2"
+        memory: "2Gi"
+      min:
+        cpu: "50m"
+        memory: "64Mi"
+      default:
+        cpu: "500m"
+        memory: "512Mi"
+      defaultRequest:
+        cpu: "100m"
+        memory: "128Mi"
+
+---
+# Monitoring Namespace: ResourceQuota
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: monitoring-quota
+  namespace: monitoring
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: "12Gi"
+    limits.cpu: "8"
+    limits.memory: "24Gi"
+    pods: "30"
+    persistentvolumeclaims: "5"
+    services: "10"
+
+---
+# Monitoring Namespace: LimitRange (Container only, not Pod)
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: monitoring-limits
+  namespace: monitoring
+spec:
+  limits:
+    - type: Container
+      max:
+        cpu: "4"
+        memory: "4Gi"
+      min:
+        cpu: "50m"
+        memory: "64Mi"
+      default:
+        cpu: "500m"
+        memory: "512Mi"
+      defaultRequest:
+        cpu: "100m"
+        memory: "128Mi"
+
+---
+# Ingress-nginx Namespace: ResourceQuota
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ingress-nginx-quota
+  namespace: ingress-nginx
+spec:
+  hard:
+    requests.cpu: "2"
+    requests.memory: "2Gi"
+    limits.cpu: "4"
+    limits.memory: "4Gi"
+    pods: "10"
+    services: "5"
+
+---
+# Ingress-nginx Namespace: LimitRange
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: ingress-nginx-limits
+  namespace: ingress-nginx
+spec:
+  limits:
+    - type: Container
+      max:
+        cpu: "2"
+        memory: "2Gi"
+      min:
+        cpu: "50m"
+        memory: "64Mi"
+      default:
+        cpu: "200m"
+        memory: "256Mi"
+      defaultRequest:
+        cpu: "100m"
+        memory: "128Mi"
+
+---
+# Local-path-storage Namespace: ResourceQuota
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: local-path-storage-quota
+  namespace: local-path-storage
+spec:
+  hard:
+    requests.cpu: "1"
+    requests.memory: "1Gi"
+    limits.cpu: "2"
+    limits.memory: "2Gi"
+    pods: "5"
+
+---
+# Local-path-storage Namespace: LimitRange
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: local-path-storage-limits
+  namespace: local-path-storage
+spec:
+  limits:
+    - type: Container
+      max:
+        cpu: "1"
+        memory: "1Gi"
+      min:
+        cpu: "50m"
+        memory: "64Mi"
+      default:
+        cpu: "200m"
+        memory: "256Mi"
+      defaultRequest:
+        cpu: "100m"
+        memory: "128Mi"
