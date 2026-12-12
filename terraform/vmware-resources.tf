@@ -84,7 +84,7 @@ resource "vsphere_virtual_machine" "worker" {
 resource "vsphere_virtual_machine_snapshot" "control_plane_initial" {
   virtual_machine_uuid = vsphere_virtual_machine.control_plane.uuid
   snapshot_name        = "initial-k8s-control-plane"
-  description          = "Snapshot initial avant configuration kubeadm"
+  description          = "Initial snapshot before kubeadm configuration"
   memory               = false
   quiesce              = false
 }

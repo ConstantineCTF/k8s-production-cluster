@@ -19,7 +19,7 @@ override.tf.json
 terraform.tfvars
 *.auto.tfvars
 
-# Kubernetes sensibles
+# Kubernetes secrets
 **/secrets*.yaml
 **/*secret*.yaml
 !/kubernetes/secret-example.yaml
@@ -30,6 +30,6 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Logs et temporaires
+# Logs and temporary files
 *.log
 tmp/

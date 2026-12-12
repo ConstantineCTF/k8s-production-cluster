@@ -1,7 +1,7 @@
-# Note: Ce fichier Terraform n est pas utilise dans la configuration actuelle.
-# Le cluster tourne sur VMware Workstation (MSI GL63) avec des VMs creees manuellement.
-# Ce fichier est conserve comme reference pour une eventuelle migration vers vSphere.
-# Voir ./terraform/README.md pour plus de details.
+# Note: This Terraform file is not used in the current setup.
+# The cluster runs on dedicated servers with manually created VMs.
+# Kept as a reference for a potential migration to vSphere.
+# See ./terraform/README.md for details.
 
 terraform {
   required_version = ">= 1.5.0"
@@ -13,23 +13,23 @@ terraform {
   }
 }
 
-# Variables d exemple (a adapter dans terraform.tfvars)
+# Example variables (adjust in terraform.tfvars)
 variable "vsphere_server" {
   type        = string
-  description = "Adresse du vCenter/ESXi"
+  description = "vCenter/ESXi address"
 }
 
 variable "vsphere_user" {
   type        = string
-  description = "Utilisateur vSphere"
+  description = "vSphere username"
 }
 
 variable "vsphere_password" {
   type        = string
   sensitive   = true
-  description = "Mot de passe vSphere"
+  description = "vSphere password"
 }
 
 output "documentation_note" {
-  value = "Template Terraform pour vSphere. Non utilise dans le setup actuel (VMware Workstation)."
+  value = "Terraform template for vSphere. Not used in the current setup."
 }

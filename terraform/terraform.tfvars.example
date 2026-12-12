@@ -1,25 +1,25 @@
-# Copier ce fichier en terraform.tfvars et adapter les valeurs
+# Copy this file to terraform.tfvars and adjust the values
 # cp terraform.tfvars.example terraform.tfvars
 #
-# ⚠️ Ne jamais commiter terraform.tfvars avec de vrais identifiants.
+# ⚠️ Never commit terraform.tfvars with real credentials.
 
 # ===== CREDENTIALS vSphere =====
-vsphere_server   = "vcenter.example.com"        # Adresse du vCenter/ESXi
+vsphere_server   = "vcenter.example.com"        # vCenter/ESXi address
 vsphere_user     = "administrator@vsphere.local"
-vsphere_password = "CHANGE_ME"                  # Mot de passe sensible
+vsphere_password = "CHANGE_ME"                  # Sensitive password
 
 # ===== INFRASTRUCTURE vSphere =====
 datacenter_name = "Datacenter"
 resource_pool   = "Resources"
 datastore_name  = "datastore1"
-network_name    = "VM Network"                  # Réseau vSphere côté hyperviseur
-vm_network      = "k8s-network"                 # Nom logique côté OS invité
+network_name    = "VM Network"                  # vSphere network on hypervisor side
+vm_network      = "k8s-network"                 # Logical name on guest OS side
 
 # ===== TEMPLATE VM =====
-template_name = "ubuntu-22.04-cloud-init"       # Template VM préparée avec cloud-init
+template_name = "ubuntu-22.04-cloud-init"       # VM template prepared with cloud-init
 
 # ===== SIZING CONTROL PLANE =====
-control_plane_cpu     = 4                       # Recommandé: 2-4 en pré-prod
+control_plane_cpu     = 4                       # Recommended: 2-4 in pre-prod
 control_plane_memory  = 8192                    # MB
 control_plane_disk_gb = 50                      # GB
 
